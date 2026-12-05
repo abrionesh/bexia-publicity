@@ -244,7 +244,7 @@ export function buildUserPrompt(input: {
 }) {
   const lines = [
     `Plantilla: ${input.templateName}`,
-    `Canal: ${input.channel === "facebook" ? "Facebook" : "Instagram"}`,
+    `Canal: ${input.channel === "facebook" ? "Facebook" : input.channel === "tiktok" ? "TikTok" : input.channel === "google" ? "Ficha de Google" : "Instagram"}`,
     `Bloque: ${input.block}`,
     `Negocio: ${input.name}`,
     input.sector ? `Sector: ${input.sector}` : "",

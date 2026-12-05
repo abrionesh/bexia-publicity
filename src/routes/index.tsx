@@ -33,7 +33,7 @@ function Home() {
               Pega la web y obtén un mes de borradores.
             </h1>
             <p className="mt-4 max-w-xl text-lg text-ink">
-              Son 20 publicaciones para Instagram y Facebook. Las revisas tú. En la muestra, sin tarjeta, puedes aprobar 3. Con un plan, el mes entero. Nada se publica sin tu sí.
+              Son 20 publicaciones para Instagram, Facebook, TikTok y la ficha de Google. Las revisas tú. En la muestra, sin tarjeta, puedes aprobar 3. Con un plan, el mes entero. Nada se publica sin tu sí.
             </p>
             <Link to="/brief" className={`${buttonVariants({ size: "lg" })} mt-6 w-full sm:w-auto`}>
               Pegar la web de mi negocio

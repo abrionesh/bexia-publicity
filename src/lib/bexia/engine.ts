@@ -145,10 +145,12 @@ function slugTag(value: string) {
 }
 
 function hashtags(brand: Brand, channel: Channel) {
+  if (channel === "google") return [];
   const zone = brand.zone.split(",")[0] ?? "";
   const tags = [slugTag(brand.name), SECTOR_TAG[brand.sector] ?? "negociolocal", slugTag(zone), "negociolocal"];
   const unique = [...new Set(tags.map((tag) => tag.toLowerCase()))].filter(Boolean);
-  return unique.slice(0, channel === "instagram" ? 5 : 2);
+  const limit = channel === "instagram" ? 5 : channel === "tiktok" ? 3 : 2;
+  return unique.slice(0, limit);
 }
 
 type Seed = {
@@ -300,6 +302,14 @@ function compose(brand: Brand, seed: Seed) {
     const lead = (paragraphs.find((item) => item.trim()) ?? `${name}.`).split(/(?<=[.!?])\s+/)[0] ?? `${name}.`;
     paragraphs = [lead, `Si quieres el detalle, está en la web de ${name}. No añadimos nada que no esté ahí.`];
   }
+  if (seed.channel === "tiktok") {
+    const lead = (paragraphs.find((item) => item.trim()) ?? hook).split(/(?<=[.!?])\s+/)[0] ?? hook;
+    paragraphs = [lead];
+  }
+  if (seed.channel === "google") {
+    const lead = (paragraphs.find((item) => item.trim()) ?? `${name}.`).split(/(?<=[.!?])\s+/)[0] ?? `${name}.`;
+    paragraphs = [lead, zone ? `${name}, ${zone}.` : name];
+  }
 
   const legal = disclaimer(brand);
   const caption = join([...paragraphs, legal]);
@@ -349,16 +359,41 @@ const FORMATS: Format[] = ["imagen", "carrusel", "reel"];
 
 export function createMonth(brand: Brand, fileId: string, total: number): Post[] {
   const copies = total >= 40 ? 2 : 1;
-  const recipe: { block: BlockId; ig: number; fb: number }[] = [
-    { block: "beneficio", ig: 4, fb: 4 },
-    { block: "barrera", ig: 3, fb: 3 },
-    { block: "busqueda", ig: 3, fb: 3 },
+  const recipe: { block: BlockId; counts: [Channel, number][] }[] = [
+    {
+      block: "beneficio",
+      counts: [
+        ["instagram", 3],
+        ["facebook", 2],
+        ["tiktok", 2],
+        ["google", 1],
+      ],
+    },
+    {
+      block: "barrera",
+      counts: [
+        ["instagram", 2],
+        ["facebook", 1],
+        ["tiktok", 2],
+        ["google", 1],
+      ],
+    },
+    {
+      block: "busqueda",
+      counts: [
+        ["instagram", 2],
+        ["facebook", 1],
+        ["tiktok", 1],
+        ["google", 2],
+      ],
+    },
   ];
   const plan: { block: BlockId; channel: Channel }[] = [];
   for (let copy = 0; copy < copies; copy += 1) {
     for (const row of recipe) {
-      for (let i = 0; i < row.ig; i += 1) plan.push({ block: row.block, channel: "instagram" });
-      for (let i = 0; i < row.fb; i += 1) plan.push({ block: row.block, channel: "facebook" });
+      for (const [channel, count] of row.counts) {
+        for (let i = 0; i < count; i += 1) plan.push({ block: row.block, channel });
+      }
     }
   }
   return plan.slice(0, total).map((item, index) =>
@@ -367,7 +402,7 @@ export function createMonth(brand: Brand, fileId: string, total: number): Post[]
       fileId,
       {
         channel: item.channel,
-        format: FORMATS[index % FORMATS.length]!,
+        format: item.channel === "tiktok" ? "reel" : item.channel === "google" ? "imagen" : FORMATS[index % FORMATS.length]!,
         block: item.block,
         angle: index,
         serviceIndex: index,

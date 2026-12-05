@@ -98,7 +98,7 @@ type PolishBody = {
   zone: string;
   cta: string;
   tone: string;
-  channel: "instagram" | "facebook";
+  channel: "instagram" | "facebook" | "tiktok" | "google";
   block: "beneficio" | "barrera" | "busqueda";
   templateName: string;
   draftHook: string;
@@ -122,7 +122,8 @@ function clip(value: unknown, max: number) {
 function asBody(data: PolishBody): PolishBody {
   if (!data || typeof data !== "object") throw new Error("Faltan los datos del negocio.");
   const maxOutput = data.maxOutput === 120 || data.maxOutput === 240 ? data.maxOutput : 180;
-  const channel = data.channel === "facebook" ? "facebook" : "instagram";
+  const channel =
+    data.channel === "facebook" || data.channel === "tiktok" || data.channel === "google" ? data.channel : "instagram";
   const block = data.block === "barrera" || data.block === "busqueda" ? data.block : "beneficio";
   return {
     name: clip(data.name, 80),

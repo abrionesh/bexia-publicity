@@ -37,7 +37,8 @@ function blankFile(id: string): BrandFile {
     activeBlock: "beneficio",
     focusId: null,
     phase: "empty",
-    networks: { instagram: false, facebook: false, at: null },
+    networks: { instagram: false, facebook: false, tiktok: false, google: false, at: null },
+    archive: [],
   };
 }
 
@@ -58,7 +59,23 @@ function initial(): BexiaState {
 }
 
 function fileOf(state: BexiaState) {
-  return state.files.find((file) => file.id === state.activeId) ?? state.files[0]!;
+  const file = state.files.find((item) => item.id === state.activeId) ?? state.files[0]!;
+  if (file.archive) return file;
+  return { ...file, archive: [] };
+}
+
+function shelve(archive: Post[] | undefined, leaving: Post[]) {
+  const prev = archive ?? [];
+  const keys = new Set(prev.map((post) => `${post.channel}\n${post.hook}\n${post.caption}`));
+  const next = [...prev];
+  for (const post of leaving) {
+    const key = `${post.channel}\n${post.hook}\n${post.caption}`;
+    if (!post.hook.trim() && !post.caption.trim()) continue;
+    if (keys.has(key)) continue;
+    keys.add(key);
+    next.unshift({ ...post, id: `galeria-${post.id}-${next.length}` });
+  }
+  return next.slice(0, 80);
 }
 
 function putFile(state: BexiaState, next: BrandFile): BexiaState {
@@ -130,6 +147,7 @@ type Actions = {
   revertPost: (id: string, index: number) => void;
   regenerateOne: (id: string) => void;
   regenerateBlock: (block: BlockId, includeApproved: boolean) => void;
+  reuseFromGallery: (galleryId: string) => { ok: boolean; reason?: string };
   extendMonth: () => void;
   schedule: (id: string, iso: string) => { ok: boolean; reason?: string };
   publish: (id: string, fail: boolean) => { ok: boolean; reason?: string };
@@ -170,6 +188,7 @@ export const useBexia = create<BexiaState & Actions>()(
               revealed: 0,
               focusId: null,
               phase: "brand",
+              archive: shelve(current.archive, current.posts),
             }),
             "url_ok",
             next.source,
@@ -223,11 +242,15 @@ export const useBexia = create<BexiaState & Actions>()(
             if (mode === "keep-approved" && (old.status === "aprobado" || old.status === "programado")) return old;
             return post;
           });
+          const staying = new Set(posts.filter((post) => previous.get(post.id) === post).map((post) => post.id));
+          const leaving = current.posts.filter((post) => !staying.has(post.id));
+          const archive = shelve(current.archive, leaving);
           let next = putFile(state, {
             ...current,
             brand,
             label: brand.name,
             posts,
+            archive,
             revealed: 1,
             focusId: posts[0]?.id ?? null,
             phase: "generating",
@@ -237,8 +260,10 @@ export const useBexia = create<BexiaState & Actions>()(
           next = withEvent(next, "first_post", undefined, true);
           return withNotice(
             next,
-            "Primera publicación lista",
-            "Puedes revisarla ya. El resto del mes se está preparando y no se publica solo.",
+            leaving.length > 0 ? "Piezas anteriores en la galería" : "Primera publicación lista",
+            leaving.length > 0
+              ? "El mes nuevo está en el banco. Lo que ya tenías no se ha borrado: está en la galería y se puede reutilizar."
+              : "Puedes revisarla ya. El resto del mes se está preparando y no se publica solo.",
           );
         }),
       revealOne: () =>
@@ -263,7 +288,8 @@ export const useBexia = create<BexiaState & Actions>()(
       setBlock: (block) =>
         set((state) => {
           const current = fileOf(state);
-          const first = current.posts.find((post, index) => index < current.revealed && post.block === block);
+          const pool = current.posts.filter((post, index) => index < current.revealed && post.block === block);
+          const first = pool.find((post) => post.status === "borrador" || post.status === "error") ?? pool[0];
           return putFile(state, { ...current, activeBlock: block, focusId: first?.id ?? null });
         }),
       focusPost: (id) =>
@@ -317,7 +343,9 @@ export const useBexia = create<BexiaState & Actions>()(
           const posts = current.posts.map((post) => {
             if (post.id !== id || post.status === "publicado") return post;
             const touchMedia = patch.media !== undefined || patch.format !== undefined;
-            const asked = patch.channels?.filter((item) => item === "instagram" || item === "facebook");
+            const asked = patch.channels?.filter(
+              (item) => item === "instagram" || item === "facebook" || item === "tiktok" || item === "google",
+            );
             const channels = asked && asked.length > 0 ? asked : post.channels;
             const pool = channels && channels.length > 0 ? channels : [post.channel];
             const channel = patch.channel && pool.includes(patch.channel) ? patch.channel : pool.includes(post.channel) ? post.channel : pool[0]!;
@@ -375,6 +403,39 @@ export const useBexia = create<BexiaState & Actions>()(
           });
           return withEvent(putFile(state, { ...current, posts, activeBlock: block }), "regenerate", block);
         }),
+      reuseFromGallery: (galleryId) => {
+        const current = fileOf(get());
+        const saved = (current.archive ?? []).find((post) => post.id === galleryId);
+        const targetId = current.focusId;
+        const target = current.posts.find((post) => post.id === targetId);
+        if (!saved || !target) return { ok: false, reason: "Elige primero la pieza del mes donde quieres usarla." };
+        if (target.status === "publicado") return { ok: false, reason: "Esa pieza ya está publicada. Elige otra." };
+        set((state) => {
+          const file = fileOf(state);
+          const posts = file.posts.map((post) => {
+            if (post.id !== targetId || post.status === "publicado") return post;
+            return {
+              ...post,
+              hook: saved.hook,
+              caption: saved.caption,
+              hashtags: saved.hashtags,
+              cta: saved.cta,
+              slides: saved.slides,
+              media: saved.media ?? null,
+              channels: saved.channels ?? [saved.channel],
+              channel: saved.channel,
+              format: saved.format,
+              status: "borrador" as const,
+              scheduledAt: null,
+              error: null,
+              riskAccepted: false,
+              versions: [...post.versions, snapshot(post)].slice(-12),
+            };
+          });
+          return putFile(state, { ...file, posts });
+        });
+        return { ok: true };
+      },
       extendMonth: () =>
         set((state) => {
           const current = fileOf(state);
@@ -391,7 +452,7 @@ export const useBexia = create<BexiaState & Actions>()(
         if (post.status !== "aprobado" && post.status !== "programado") {
           return { ok: false, reason: "Aprueba el texto antes de elegir hora." };
         }
-        const connected = post.channel === "instagram" ? current.networks.instagram : current.networks.facebook;
+        const connected = Boolean(current.networks[post.channel]);
         if (!connected) return { ok: false, reason: "Conecta esa red antes de programar. No pedimos acceso hasta que hayas aprobado algo." };
         if (Number.isNaN(new Date(iso).getTime()) || new Date(iso).getTime() < Date.now() + 60_000) {
           return { ok: false, reason: "Elige una hora futura, al menos un minuto por delante." };
@@ -414,7 +475,7 @@ export const useBexia = create<BexiaState & Actions>()(
         if (post.status !== "aprobado" && post.status !== "programado" && post.status !== "error") {
           return { ok: false, reason: "Solo se publica lo que ya está aprobado." };
         }
-        const connected = post.channel === "instagram" ? current.networks.instagram : current.networks.facebook;
+        const connected = Boolean(current.networks[post.channel]);
         if (!connected) return { ok: false, reason: "Falta conectar la red de esta publicación." };
         if (fail) {
           set((latest) => {
@@ -591,7 +652,18 @@ export const useBexia = create<BexiaState & Actions>()(
           return withEvent(putFile(state, { ...current, posts }), "regenerate", "modelo");
         }),
     }),
-    { name: "bexia-v1", skipHydration: true },
+    { name: "bexia-v1", skipHydration: true, merge: (persisted, current) => {
+      const saved = persisted as Partial<BexiaState> | undefined;
+      const files = (saved?.files ?? current.files).map((file) => ({
+        ...file,
+        archive: file.archive ?? [],
+        networks: {
+          ...({ instagram: false, facebook: false, tiktok: false, google: false, at: null } satisfies BrandFile["networks"]),
+          ...file.networks,
+        },
+      }));
+      return { ...current, ...saved, files, ai: normalizeAi(saved?.ai ?? current.ai) };
+    } },
   ),
 );
 

@@ -26,15 +26,15 @@ function RedesPage() {
 
   function onConnect(channel: Channel) {
     const result = connect(channel);
-    setMessage(result.ok ? "Conexión de demostración guardada. No hay token real de Meta." : result.reason ?? "No se ha conectado.");
+    setMessage(result.ok ? "Conexión de demostración guardada. No hay token real." : result.reason ?? "No se ha conectado.");
   }
 
   return (
     <Frame>
       <p className="text-sm font-medium uppercase tracking-wide text-coral">Redes</p>
-      <h1 className="mt-2 font-display text-4xl text-blue">Instagram y Facebook, después de aprobar</h1>
+      <h1 className="mt-2 font-display text-4xl text-blue">Las redes, después de aprobar</h1>
       <p className="mt-3">
-        En producción se usaría la API oficial de Meta. Aquí simulamos el permiso para que veas qué se pediría y qué no.
+        Instagram, Facebook, TikTok y la ficha de Google. En esta demostración no hay token real. Ves qué se pediría y qué no.
       </p>
       {!approved ? (
         <div className="mt-6 rounded-2xl bg-mist px-4 py-4">
@@ -66,10 +66,24 @@ function RedesPage() {
             <Network
               icon={<Facebook className="size-5" aria-hidden="true" />}
               name="Facebook"
-              on={file.networks.facebook}
+              on={Boolean(file.networks.facebook)}
               disabled={!accepted}
               onConnect={() => onConnect("facebook")}
               onDisconnect={() => disconnect("facebook")}
+            />
+            <Network
+              name="TikTok"
+              on={Boolean(file.networks.tiktok)}
+              disabled={!accepted}
+              onConnect={() => onConnect("tiktok")}
+              onDisconnect={() => disconnect("tiktok")}
+            />
+            <Network
+              name="Ficha de Google"
+              on={Boolean(file.networks.google)}
+              disabled={!accepted}
+              onConnect={() => onConnect("google")}
+              onDisconnect={() => disconnect("google")}
             />
           </div>
           {message ? <p className="mt-4 text-sm">{message}</p> : null}
@@ -87,7 +101,7 @@ function Network({
   onConnect,
   onDisconnect,
 }: {
-  icon: ReactNode;
+  icon?: ReactNode;
   name: string;
   on: boolean;
   disabled: boolean;

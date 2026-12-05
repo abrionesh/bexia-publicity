@@ -156,6 +156,9 @@ function MarcaPage() {
               : "Marca el visto bueno para generar. Sin eso, no preparamos el mes."}
           </p>
         ) : null}
+        {file.posts.length > 0 ? (
+          <p className="text-sm text-muted">Si generas otra vez, las piezas que salgan del mes quedan en la galería. No se eliminan.</p>
+        ) : null}
         <Button
           type="button"
           size="lg"
@@ -169,9 +172,9 @@ function MarcaPage() {
       <ConfirmDialog
         open={ask}
         title="Ya hay piezas decididas"
-        body="Las publicadas se quedan. Puedes conservar también las aprobadas o volver a redactar todo lo demás."
+        body="Las publicadas se quedan en el mes. Lo demás no se borra: pasa a la galería y se puede reutilizar. Puedes dejar también las aprobadas en el mes, o moverlas a la galería."
         confirmLabel="Conservar aprobadas"
-        extraLabel="Redactar el resto de nuevo"
+        extraLabel="Pasar el resto a la galería"
         onExtra={() => run("replace-drafts")}
         onClose={() => setAsk(false)}
         onConfirm={() => run("keep-approved")}

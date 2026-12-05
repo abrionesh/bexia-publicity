@@ -15,7 +15,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Pega la web de tu negocio y revisa 20 borradores al mes para Instagram y Facebook. En la muestra apruebas 3, sin tarjeta. Nada se publica sin tu aprobación.",
+          "Pega la web de tu negocio y revisa 20 borradores al mes para Instagram, Facebook, TikTok y la ficha de Google. En la muestra apruebas 3, sin tarjeta. Nada se publica sin tu aprobación.",
       },
       { name: "theme-color", content: "#0E3A5B" },
     ],

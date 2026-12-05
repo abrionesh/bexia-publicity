@@ -1,4 +1,4 @@
-export type Channel = "instagram" | "facebook";
+export type Channel = "instagram" | "facebook" | "tiktok" | "google";
 export type Format = "imagen" | "carrusel" | "reel";
 export type BlockId = "beneficio" | "barrera" | "busqueda";
 export type PostStatus = "borrador" | "aprobado" | "programado" | "publicado" | "error";
@@ -81,6 +81,8 @@ export type Post = {
 export type Networks = {
   instagram: boolean;
   facebook: boolean;
+  tiktok: boolean;
+  google: boolean;
   at: string | null;
 };
 
@@ -94,6 +96,8 @@ export type BrandFile = {
   focusId: string | null;
   phase: Phase;
   networks: Networks;
+  /** Piezas que ya no están en el mes. No se borran: se reutilizan. */
+  archive: Post[];
 };
 
 export type Consents = {

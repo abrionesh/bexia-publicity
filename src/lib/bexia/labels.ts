@@ -35,6 +35,8 @@ export const FORMAT_LABEL: Record<Format, string> = {
 export const CHANNEL_LABEL: Record<Channel, string> = {
   instagram: "Instagram",
   facebook: "Facebook",
+  tiktok: "TikTok",
+  google: "Google",
 };
 
 export const fieldClass =

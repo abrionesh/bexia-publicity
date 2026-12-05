@@ -6,13 +6,13 @@ import { ConfirmDialog } from "@/components/bexia/dialog";
 import { DraftTools } from "@/components/bexia/draft-tools";
 import { PieceMedia } from "@/components/bexia/piece-media";
 import { PostCard } from "@/components/bexia/post-card";
-import { BLOCKS } from "@/lib/bexia/labels";
+import { BLOCKS, CHANNEL_LABEL } from "@/lib/bexia/labels";
 import { channelsOf, viewFor } from "@/lib/bexia/media";
 import { planById, usedApprovals } from "@/lib/bexia/plans";
 import { postText, safetyIssues } from "@/lib/bexia/safety";
 import { useBexia } from "@/lib/bexia/store";
-import type { BlockId } from "@/lib/bexia/types";
-import { currentPost, visibleInBlock } from "@/lib/bexia/view";
+import type { BlockId, Channel } from "@/lib/bexia/types";
+import { visibleInBlock } from "@/lib/bexia/view";
 import { cn } from "@/lib/cn";
 
 export const Route = createFileRoute("/banco")({
@@ -24,18 +24,20 @@ function BancoPage() {
   const plan = useBexia((state) => state.plan);
   const setBlock = useBexia((state) => state.setBlock);
   const approve = useBexia((state) => state.approve);
-  const focusNext = useBexia((state) => state.focusNext);
   const focusPost = useBexia((state) => state.focusPost);
   const regenerateOne = useBexia((state) => state.regenerateOne);
   const regenerateBlock = useBexia((state) => state.regenerateBlock);
   const savePost = useBexia((state) => state.savePost);
   const extendMonth = useBexia((state) => state.extendMonth);
   const setPiece = useBexia((state) => state.setPiece);
+  const reuseFromGallery = useBexia((state) => state.reuseFromGallery);
   const [message, setMessage] = useState("");
   const [tone, setTone] = useState<"ok" | "bad">("ok");
   const [regenBlock, setRegenBlock] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [net, setNet] = useState<"todas" | Channel>("todas");
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   if (!file.brand || file.phase === "empty") {
     return (
@@ -61,13 +63,46 @@ function BancoPage() {
     );
   }
 
-  const post = currentPost(file);
+  const blockPosts = visibleInBlock(file);
+  const list = blockPosts.filter((item) => net === "todas" || channelsOf(item).includes(net));
+  const post = list.find((item) => item.id === file.focusId) ?? list.find((item) => item.status === "borrador") ?? list[0] ?? null;
+  const place = post ? list.findIndex((item) => item.id === post.id) : -1;
   const shown = post ? viewFor(post, channelsOf(post).includes(post.channel) ? post.channel : channelsOf(post)[0]!, file.brand.name) : null;
-  const visible = visibleInBlock(file);
   const flags = shown ? safetyIssues(postText(shown)) : [];
   const allowance = planById(plan).approvals;
   const used = usedApprovals(file.posts);
   const limit = used >= allowance;
+  const nets: { id: "todas" | Channel; label: string }[] = [
+    { id: "todas", label: "Todas" },
+    { id: "instagram", label: "Instagram" },
+    { id: "facebook", label: "Facebook" },
+    { id: "tiktok", label: "TikTok" },
+    { id: "google", label: "Google" },
+  ];
+
+  function showPiece() {
+    window.setTimeout(() => {
+      document.querySelector("#pieza")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 40);
+  }
+
+  function step(dir: 1 | -1) {
+    if (post && place >= 0) {
+      const next = list[place + dir];
+      if (next) {
+        focusPost(next.id);
+        showPiece();
+        return;
+      }
+    }
+    const ids = BLOCKS.map((block) => block.id);
+    const index = ids.indexOf(file.activeBlock);
+    const block = ids[index + dir];
+    if (block) {
+      setBlock(block);
+      showPiece();
+    }
+  }
 
   return (
     <Frame step={2}>
@@ -101,6 +136,34 @@ function BancoPage() {
             <span className={cn("mt-1 block text-sm", file.activeBlock === block.id ? "text-paper/80" : "text-muted")}>{block.line}</span>
           </button>
         ))}
+      </div>
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Filtrar por red">
+        {nets.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={net === item.id}
+            className={cn("min-h-11 shrink-0 rounded-full px-4 text-sm", net === item.id ? "bg-blue text-paper" : "border border-line bg-card")}
+            onClick={() => {
+              setNet(item.id);
+              showPiece();
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <button type="button" className="min-h-11 rounded-full border border-line bg-card px-4 text-sm" onClick={() => step(-1)}>
+          Anterior
+        </button>
+        <p className="text-center text-sm text-muted">
+          {post ? `${place + 1} de ${list.length}` : "0"} · {BLOCKS.find((block) => block.id === file.activeBlock)?.title}
+          {net !== "todas" ? ` · ${CHANNEL_LABEL[net]}` : ""}
+        </p>
+        <button type="button" className="min-h-11 rounded-full border border-line bg-card px-4 text-sm" onClick={() => step(1)}>
+          Siguiente
+        </button>
       </div>
 
       {shown && post ? (
@@ -157,8 +220,8 @@ function BancoPage() {
                 {limit ? "Límite del plan alcanzado" : "Aprobar publicación"}
               </Button>
             ) : (
-              <Button size="lg" className="w-full md:w-auto" variant="quiet" onClick={() => focusNext()}>
-                Siguiente en el bloque
+              <Button size="lg" className="w-full md:w-auto" variant="quiet" onClick={() => step(1)}>
+                Siguiente
               </Button>
             )}
           </div>
@@ -183,8 +246,8 @@ function BancoPage() {
               Ver planes para aprobar más
             </Link>
           ) : null}
-          <ul className="mt-6 flex gap-2 overflow-x-auto pb-2">
-            {visible.map((item, index) => (
+          <ul className="mt-4 flex gap-2 overflow-x-auto pb-2">
+            {list.map((item, index) => (
               <li key={item.id}>
                 <button
                   type="button"
@@ -192,6 +255,7 @@ function BancoPage() {
                   className={cn(
                     "min-h-11 min-w-11 rounded-full border px-3 text-sm",
                     item.id === post.id ? "border-blue bg-mist text-blue" : "border-line bg-card",
+                    item.status === "aprobado" && item.id !== post.id && "text-sage",
                   )}
                 >
                   {index + 1}
@@ -219,10 +283,46 @@ function BancoPage() {
           {toolsOpen ? <DraftTools postId={post.id} /> : null}
         </div>
       ) : (
-        <p className="mt-6 text-muted">Este bloque todavía se está preparando.</p>
+        <p className="mt-6 text-muted">
+          {blockPosts.length === 0
+            ? "Este bloque todavía se está preparando."
+            : `En este bloque no hay piezas de ${net === "todas" ? "esta selección" : CHANNEL_LABEL[net]}. Prueba con Todas.`}
+        </p>
       )}
 
       <div className="mt-8 flex flex-col gap-2 border-t border-line pt-4 text-sm">
+        <button type="button" className="min-h-11 text-left font-medium text-blue" onClick={() => setGalleryOpen((open) => !open)}>
+          {galleryOpen ? "Ocultar la galería" : `Galería de piezas anteriores${(file.archive ?? []).length ? ` (${file.archive.length})` : ""}`}
+        </button>
+        {galleryOpen ? (
+          <div className="space-y-2">
+            <p className="text-muted">
+              Generar otro mes no borra lo anterior. Usar una pieza la copia en la que estás viendo y la deja también aquí.
+            </p>
+            {(file.archive ?? []).length === 0 ? (
+              <p className="text-muted">Todavía no hay piezas guardadas. Aparecerán cuando generes el mes de nuevo.</p>
+            ) : (
+              (file.archive ?? []).map((item) => (
+                <article key={item.id} className="rounded-2xl border border-line bg-card p-3">
+                  <p className="text-xs font-medium uppercase tracking-wide text-coral">{CHANNEL_LABEL[item.channel]}</p>
+                  <p className="mt-1 font-medium">{item.hook}</p>
+                  <p className="mt-1 line-clamp-2 text-muted">{item.caption}</p>
+                  <button
+                    type="button"
+                    className="mt-2 min-h-11 font-medium text-blue"
+                    onClick={() => {
+                      const result = reuseFromGallery(item.id);
+                      setTone(result.ok ? "ok" : "bad");
+                      setMessage(result.ok ? "Pieza reutilizada en la que estás viendo. La galería la conserva." : result.reason ?? "No se ha podido usar.");
+                    }}
+                  >
+                    Usar en esta pieza
+                  </button>
+                </article>
+              ))
+            )}
+          </div>
+        ) : null}
         <button type="button" className="text-left font-medium text-blue" onClick={() => setRegenBlock(true)}>
           Regenerar este bloque
         </button>

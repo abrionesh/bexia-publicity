@@ -1,24 +1,42 @@
 import type { Channel, Post, PostMedia } from "./types";
 
+const CHANNELS: Channel[] = ["instagram", "facebook", "tiktok", "google"];
+
 export function channelsOf(post: Pick<Post, "channel" | "channels">): Channel[] {
-  const list = (post.channels ?? []).filter((item) => item === "instagram" || item === "facebook");
-  return list.length > 0 ? list : [post.channel];
+  const list = (post.channels ?? []).filter((item): item is Channel => CHANNELS.includes(item));
+  if (list.length > 0) return list;
+  return CHANNELS.includes(post.channel) ? [post.channel] : ["instagram"];
 }
 
-export function viewFor(post: Post, channel: Channel, name: string): Post {
-  const stripped = post.caption
+function withoutTail(caption: string) {
+  return caption
     .replace(/\n*Más contexto en la web de [^.\n]+\.?\s*/g, "\n\n")
     .replace(/\n*Si quieres el detalle, está en la web de [^.\n]+\.?\s*/g, "\n\n")
     .replace(/\n*No añadimos nada que no esté ahí\.?\s*/g, "\n\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+function leadOf(caption: string, name: string) {
+  return (caption.split(/\n\n+/)[0] ?? `${name}.`).split(/(?<=[.!?])\s+/)[0] ?? caption;
+}
+
+export function viewFor(post: Post, channel: Channel, name: string): Post {
+  const stripped = withoutTail(post.caption);
   const legal = stripped.split(/\n\n+/).find((part) => part.startsWith("Información general")) ?? "";
   if (channel === "facebook") {
-    const lead = (stripped.split(/\n\n+/)[0] ?? `${name}.`).split(/(?<=[.!?])\s+/)[0] ?? stripped;
-    const caption = [lead, `Si quieres el detalle, está en la web de ${name}. No añadimos nada que no esté ahí.`, legal]
+    const caption = [leadOf(stripped, name), `Si quieres el detalle, está en la web de ${name}. No añadimos nada que no esté ahí.`, legal]
       .filter(Boolean)
       .join("\n\n");
     return { ...post, channel, caption, hashtags: post.hashtags.slice(0, 2) };
+  }
+  if (channel === "tiktok") {
+    return { ...post, channel, format: "reel", caption: [leadOf(stripped, name), legal].filter(Boolean).join("\n\n"), hashtags: post.hashtags.slice(0, 3) };
+  }
+  if (channel === "google") {
+    const place = stripped.split(/\n\n+/).find((part) => part.startsWith(name)) ?? "";
+    const caption = [leadOf(stripped, name), place === leadOf(stripped, name) ? "" : place, legal].filter(Boolean).join("\n\n");
+    return { ...post, channel, format: "imagen", caption, hashtags: [] };
   }
   return { ...post, channel, caption: stripped, hashtags: post.hashtags.slice(0, 5) };
 }

@@ -1,12 +1,11 @@
 import { useRef, useState } from "react";
 import { aiImageUrl, channelsOf, galleryFor, mediaFromFile } from "@/lib/bexia/media";
-import type { Channel, Post, PostMedia } from "@/lib/bexia/types";
+import { CHANNEL_LABEL } from "@/lib/bexia/labels";
 import { cn } from "@/lib/cn";
 
-const NETWORKS: { id: Channel; label: string }[] = [
-  { id: "instagram", label: "Instagram" },
-  { id: "facebook", label: "Facebook" },
-];
+import type { Channel, Post, PostMedia } from "@/lib/bexia/types";
+
+const NETWORKS: Channel[] = ["instagram", "facebook", "tiktok", "google"];
 
 export function PieceMedia({
   post,
@@ -67,18 +66,18 @@ export function PieceMedia({
     <div className="mt-4">
       <p className="text-sm font-medium">Redes de esta pieza</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        {NETWORKS.map((item) => {
-          const on = channels.includes(item.id);
+        {NETWORKS.map((id) => {
+          const on = channels.includes(id);
           return (
             <button
-              key={item.id}
+              key={id}
               type="button"
               aria-pressed={on}
               disabled={locked}
               className={cn("min-h-11 rounded-full px-4 text-sm", on ? "bg-blue text-paper" : "border border-line bg-card text-ink")}
-              onClick={() => toggle(item.id)}
+              onClick={() => toggle(id)}
             >
-              {item.label}
+              {CHANNEL_LABEL[id]}
             </button>
           );
         })}
@@ -95,7 +94,7 @@ export function PieceMedia({
               )}
               onClick={() => onChange({ channel: item })}
             >
-              Ver como {item === "instagram" ? "Instagram" : "Facebook"}
+              Ver como {CHANNEL_LABEL[item]}
             </button>
           ))}
         </div>
@@ -104,7 +103,7 @@ export function PieceMedia({
         Marcar la red aquí no la conecta. Solo indica para qué red está esta pieza. Conectar la cuenta se hace en Redes, después de aprobar.
       </p>
       <p className="mt-2 text-sm text-muted">
-        Instagram va en vertical, con el texto completo y hasta cinco etiquetas. Facebook va más cuadrada, con dos etiquetas y un texto corto que remite a la web.
+        Instagram va en vertical. Facebook, más cuadrada y con el texto corto. TikTok es un guion vertical, no un vídeo. Google es una actualización de la ficha, sin etiquetas.
       </p>
 
       <div className="mt-4" id="pieza-archivo" hidden={!open}>
