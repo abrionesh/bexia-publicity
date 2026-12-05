@@ -1,0 +1,149 @@
+export type Channel = "instagram" | "facebook";
+export type Format = "imagen" | "carrusel" | "reel";
+export type BlockId = "beneficio" | "barrera" | "busqueda";
+export type PostStatus = "borrador" | "aprobado" | "programado" | "publicado" | "error";
+export type PlanId = "gratis" | "basico" | "pro";
+export type Phase = "empty" | "brand" | "generating" | "review";
+export type BrandSource = "web" | "manual" | "ejemplo";
+export type DraftOrigin = "plantilla" | "modelo";
+
+export type Brand = {
+  url: string;
+  source: BrandSource;
+  language: string;
+  languageNote: string;
+  name: string;
+  sector: string;
+  sectorLabel: string;
+  sensitive: boolean;
+  valueProp: string;
+  services: string[];
+  audience: string;
+  tone: string;
+  zone: string;
+  cta: string;
+  quotes: string[];
+  gaps: string[];
+  logoUrl: string | null;
+  accent: string | null;
+  confirmed: boolean;
+};
+
+export type PostVersion = {
+  at: string;
+  hook: string;
+  caption: string;
+  hashtags: string[];
+  cta: string;
+  slides: string[];
+};
+
+export type Post = {
+  id: string;
+  channel: Channel;
+  format: Format;
+  block: BlockId;
+  angle: number;
+  hook: string;
+  caption: string;
+  hashtags: string[];
+  cta: string;
+  slides: string[];
+  layout: 0 | 1 | 2;
+  status: PostStatus;
+  scheduledAt: string | null;
+  publishedAt: string | null;
+  error: string | null;
+  riskAccepted: boolean;
+  versions: PostVersion[];
+  templateId?: string;
+  origin?: DraftOrigin;
+  modelId?: string | null;
+};
+
+export type Networks = {
+  instagram: boolean;
+  facebook: boolean;
+  at: string | null;
+};
+
+export type BrandFile = {
+  id: string;
+  label: string;
+  brand: Brand | null;
+  posts: Post[];
+  revealed: number;
+  activeBlock: BlockId;
+  focusId: string | null;
+  phase: Phase;
+  networks: Networks;
+};
+
+export type Consents = {
+  terms: boolean;
+  privacy: boolean;
+  marketing: boolean;
+  aiTraining: boolean;
+  aiTrainingAt: string | null;
+  privacyAt: string | null;
+};
+
+export type Notice = {
+  id: string;
+  title: string;
+  body: string;
+  at: string;
+  read: boolean;
+};
+
+export type FunnelEvent = {
+  name: string;
+  at: string;
+  detail?: string;
+};
+
+export type SupportNote = {
+  at: string;
+  message: string;
+  email: string;
+};
+
+export type AiLedger = {
+  month: string;
+  day: string;
+  calls: number;
+  dayCalls: number;
+  tokensIn: number;
+  tokensOut: number;
+  microEur: number;
+};
+
+export type AiSettings = {
+  paused: boolean;
+  allowPaid: boolean;
+  dailyCap: number;
+  maxOutput: 120 | 180 | 240;
+  budgetMicroEur: number;
+  order: string[];
+  enabled: Record<string, boolean>;
+  defaults: Record<BlockId, string>;
+  groqKey: string;
+  geminiKey: string;
+  templateHits: number;
+  ledger: AiLedger | null;
+  lastNote: string;
+};
+
+export type BexiaState = {
+  files: BrandFile[];
+  activeId: string;
+  plan: PlanId;
+  planAt: string | null;
+  consents: Consents;
+  notices: Notice[];
+  events: FunnelEvent[];
+  bornAt: string;
+  support: SupportNote[];
+  cloudSavedAt: string | null;
+  ai: AiSettings;
+};

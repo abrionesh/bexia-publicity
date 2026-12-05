@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --color-ink: #142433;
+  --color-paper: #f3efe6;
+  --color-paper-2: #e6dfd1;
+  --color-card: #fffdf8;
+  --color-line: #d9d0c2;
+  --color-blue: #0e3a5b;
+  --color-blue-deep: #0a2a42;
+  --color-mist: #e6eef3;
+  --color-sage: #2f6d56;
+  --color-sage-soft: #e5f2eb;
+  --color-coral: #e15a3a;
+  --color-coral-deep: #b84328;
+  --color-coral-soft: #f8e6df;
+  --color-muted: #5c6b76;
+  --color-warn: #8a5a12;
+  --color-warn-soft: #f8edd6;
+
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-family: var(--font-display);
+    font-weight: 560;
+    line-height: 1.15;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--color-mist);
+    color: var(--color-blue-deep);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

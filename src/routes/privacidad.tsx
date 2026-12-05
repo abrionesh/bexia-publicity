@@ -1,0 +1,40 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Frame } from "@/components/bexia/frame";
+
+export const Route = createFileRoute("/privacidad")({
+  component: PrivacyPage,
+});
+
+function PrivacyPage() {
+  return (
+    <Frame>
+      <p className="text-sm font-medium uppercase tracking-wide text-coral">Legal</p>
+      <h1 className="mt-2 font-display text-4xl text-blue">Privacidad y condiciones</h1>
+      <div className="mt-6 space-y-4 text-base">
+        <p>
+          BexIA es un servicio de AsExIA. Antes del lanzamiento comercial, el responsable se identificará con su razón social y su NIF. En esta demostración no inventamos esos datos.
+        </p>
+        <h2 className="font-display text-3xl text-blue">Qué guardamos</h2>
+        <p>
+          La dirección de tu web, el resumen que confirmas, los textos, el plan elegido, los consentimientos y, si creas cuenta, tu correo. No guardamos el HTML de la página. No pedimos tarjeta.
+        </p>
+        <h2 className="font-display text-3xl text-blue">Para qué</h2>
+        <p>Para preparar y dejar que revises las publicaciones. El envío real a redes y el cobro no están activos en esta versión.</p>
+        <h2 className="font-display text-3xl text-blue">Entrenamiento</h2>
+        <p>
+          No usamos tus textos para entrenar modelos salvo que actives ese permiso en Cuenta. Viene desactivado. Aunque lo actives, esta demostración no envía nada a un entrenamiento.
+        </p>
+        <h2 className="font-display text-3xl text-blue">Tus derechos</h2>
+        <p>Desde Cuenta puedes descargar tus datos y eliminarlos. También puedes corregir el resumen y cada texto. Si quieres cerrar la cuenta de acceso, escríbenos desde Ayuda.</p>
+        <h2 className="font-display text-3xl text-blue">Condiciones de uso</h2>
+        <p>
+          Tú revisas antes de publicar. No está permitido usar BexIA para afirmaciones médicas, legales o financieras que no puedas respaldar, ni para contenido ofensivo o que use marcas ajenas sin licencia. No prometemos seguidores ni ventas.
+        </p>
+        <h2 className="font-display text-3xl text-blue">Precio, renovación y reembolso</h2>
+        <p>
+          Los precios se muestran en euros, sin IVA y con IVA del 21 %. La suscripción mensual se renovaría hasta que canceles. Si cancelas, el periodo ya pagado sigue hasta su fin. Hay reembolso en 14 días si no se ha publicado ninguna pieza. En esta demostración no hay cobro.
+        </p>
+      </div>
+    </Frame>
+  );
+}

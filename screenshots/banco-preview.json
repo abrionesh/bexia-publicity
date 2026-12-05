@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/banco",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "BexIA",
+      "hasCanvas": false,
+      "bodyTextLen": 222,
+      "bodyTextHash": "428248745ddda95f78bc067a4babf9c75f75d1c0136c26c9125649550c1df712",
+      "bodyTextPrefix": "Saltar al contenido Bex IA Nada se publica sin tu sí. Brief Banc",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/banco-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "BexIA",
+      "hasCanvas": false,
+      "bodyTextLen": 75,
+      "bodyTextHash": "3dfba89f63ddb2aacc7f5bdf2d45eb5675982597969a65a04e839967e3366943",
+      "bodyTextPrefix": "Saltar al contenido Bex IA 1. Brief 2. Banco 3. Buzón Brief Banc",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/banco-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/banco-preview.json"
+}

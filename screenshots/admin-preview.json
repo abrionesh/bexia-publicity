@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/administracion",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "BexIA",
+      "hasCanvas": false,
+      "bodyTextLen": 195,
+      "bodyTextHash": "5df450f4dc64c5227508f14038f7e848df2690c43cb248c60203413f8f57af71",
+      "bodyTextPrefix": "Saltar al contenido Bex IA Nada se publica sin tu sí. Brief Banc",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/admin-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "BexIA",
+      "hasCanvas": false,
+      "bodyTextLen": 3578,
+      "bodyTextHash": "a8fb610002bf229fa41addffcd0aaa23682d8b303416f50164a28598208516da",
+      "bodyTextPrefix": "Saltar al contenido Bex IA Guardar ADMINISTRACIÓN Qué modelo esc",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/admin-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/admin-preview.json"
+}
