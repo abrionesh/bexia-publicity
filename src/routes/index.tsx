@@ -30,13 +30,13 @@ function Home() {
           <div>
             <p className="text-sm font-medium uppercase tracking-wide text-coral">Para autónomos y microempresas</p>
             <h1 className="mt-3 font-display text-5xl text-blue md:text-6xl">
-              Pega la web y obtén un mes de borradores.
+              Pega la web, o el nombre si no tienes.
             </h1>
             <p className="mt-4 max-w-xl text-lg text-ink">
-              Son 20 publicaciones para Instagram, Facebook, TikTok y la ficha de Google. Las revisas tú. En la muestra, sin tarjeta, puedes aprobar 3. Con un plan, el mes entero. Nada se publica sin tu sí.
+              Si no hay web, buscamos el nombre en el mapa. Son 20 borradores para Instagram, Facebook, TikTok y la ficha de Google. Los revisas tú. En la muestra, sin tarjeta, puedes aprobar 3. Nada se publica sin tu sí.
             </p>
             <Link to="/brief" className={`${buttonVariants({ size: "lg" })} mt-6 w-full sm:w-auto`}>
-              Pegar la web de mi negocio
+              Empezar con mi negocio
             </Link>
             <p className="mt-3 text-sm text-muted">Muestra: 3 aprobaciones, 0 €. El precio con IVA está a la vista. Cancelas cuando quieras.</p>
             <Link to="/ejemplo" className="mt-4 inline-block text-sm font-medium text-blue underline-offset-4 hover:underline">

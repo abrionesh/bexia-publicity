@@ -36,7 +36,6 @@ function BancoPage() {
   const [regenBlock, setRegenBlock] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [net, setNet] = useState<"todas" | Channel>("todas");
   const [galleryOpen, setGalleryOpen] = useState(false);
 
   if (!file.brand || file.phase === "empty") {
@@ -64,21 +63,28 @@ function BancoPage() {
   }
 
   const blockPosts = visibleInBlock(file);
-  const list = blockPosts.filter((item) => net === "todas" || channelsOf(item).includes(net));
+  const list = blockPosts;
   const post = list.find((item) => item.id === file.focusId) ?? list.find((item) => item.status === "borrador") ?? list[0] ?? null;
   const place = post ? list.findIndex((item) => item.id === post.id) : -1;
-  const shown = post ? viewFor(post, channelsOf(post).includes(post.channel) ? post.channel : channelsOf(post)[0]!, file.brand.name) : null;
+  const viewChannel = post ? (channelsOf(post).includes(post.channel) ? post.channel : channelsOf(post)[0]!) : "instagram";
+  const shown = post ? viewFor(post, viewChannel, file.brand.name) : null;
   const flags = shown ? safetyIssues(postText(shown)) : [];
   const allowance = planById(plan).approvals;
   const used = usedApprovals(file.posts);
   const limit = used >= allowance;
-  const nets: { id: "todas" | Channel; label: string }[] = [
-    { id: "todas", label: "Todas" },
-    { id: "instagram", label: "Instagram" },
-    { id: "facebook", label: "Facebook" },
-    { id: "tiktok", label: "TikTok" },
-    { id: "google", label: "Google" },
-  ];
+
+  function lookAs(id: Channel) {
+    if (!post || post.status === "publicado") return;
+    const marked = channelsOf(post);
+    if (post.channel === id && marked.length > 1) {
+      const next = marked.filter((item) => item !== id);
+      setPiece(post.id, { channels: next, channel: next[0] });
+    } else {
+      const channels = marked.includes(id) ? marked : [...marked, id];
+      setPiece(post.id, { channels, channel: id });
+    }
+    showPiece();
+  }
 
   function showPiece() {
     window.setTimeout(() => {
@@ -137,29 +143,12 @@ function BancoPage() {
           </button>
         ))}
       </div>
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Filtrar por red">
-        {nets.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={net === item.id}
-            className={cn("min-h-11 shrink-0 rounded-full px-4 text-sm", net === item.id ? "bg-blue text-paper" : "border border-line bg-card")}
-            onClick={() => {
-              setNet(item.id);
-              showPiece();
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
       <div className="mt-3 flex items-center justify-between gap-2">
         <button type="button" className="min-h-11 rounded-full border border-line bg-card px-4 text-sm" onClick={() => step(-1)}>
           Anterior
         </button>
         <p className="text-center text-sm text-muted">
           {post ? `${place + 1} de ${list.length}` : "0"} · {BLOCKS.find((block) => block.id === file.activeBlock)?.title}
-          {net !== "todas" ? ` · ${CHANNEL_LABEL[net]}` : ""}
         </p>
         <button type="button" className="min-h-11 rounded-full border border-line bg-card px-4 text-sm" onClick={() => step(1)}>
           Siguiente
@@ -168,7 +157,29 @@ function BancoPage() {
 
       {shown && post ? (
         <div className="mt-6">
+          <div className="mx-auto mb-3 flex max-w-sm flex-wrap gap-2" role="group" aria-label="Ver la pieza en una red">
+            {(["instagram", "facebook", "tiktok", "google"] as Channel[]).map((id) => {
+              const seeing = shown.channel === id;
+              const marked = channelsOf(post).includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={seeing}
+                  className={cn("min-h-11 rounded-full px-4 text-sm", seeing ? "bg-blue text-paper" : "border border-line bg-card text-ink")}
+                  onClick={() => lookAs(id)}
+                >
+                  {CHANNEL_LABEL[id]}
+                  {marked && !seeing ? " · incluida" : ""}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mx-auto mb-3 max-w-sm text-sm text-muted">
+            La rellena es la vista de ahora. Pulsa otra para ver cómo queda. Si ya está incluida, pulsa otra vez la activa para quitarla.
+          </p>
           <PostCard
+            key={`${post.id}-${shown.channel}`}
             post={shown}
             name={file.brand.name}
             zone={file.brand.zone}
@@ -283,11 +294,7 @@ function BancoPage() {
           {toolsOpen ? <DraftTools postId={post.id} /> : null}
         </div>
       ) : (
-        <p className="mt-6 text-muted">
-          {blockPosts.length === 0
-            ? "Este bloque todavía se está preparando."
-            : `En este bloque no hay piezas de ${net === "todas" ? "esta selección" : CHANNEL_LABEL[net]}. Prueba con Todas.`}
-        </p>
+        <p className="mt-6 text-muted">Este bloque todavía se está preparando.</p>
       )}
 
       <div className="mt-8 flex flex-col gap-2 border-t border-line pt-4 text-sm">

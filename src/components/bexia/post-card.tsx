@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bookmark, Heart, MessageCircle, Play, Send } from "lucide-react";
 import { originLine } from "@/lib/bexia/ai/catalog";
-import { CHANNEL_LABEL, FORMAT_LABEL, STATUS_LABEL } from "@/lib/bexia/labels";
+import { FORMAT_LABEL, STATUS_LABEL } from "@/lib/bexia/labels";
 import { readBlobUrl } from "@/lib/bexia/media";
 import type { Post, PostMedia } from "@/lib/bexia/types";
 import { cn } from "@/lib/cn";
@@ -90,7 +90,6 @@ export function PostCard({
   return (
     <article id="pieza" className="mx-auto w-full max-w-sm scroll-mt-4">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-full bg-blue px-3 py-1 text-paper">{CHANNEL_LABEL[post.channel]}</span>
         {onMedia ? (
           <button type="button" className="min-h-11 rounded-full bg-paper-2 px-4 text-ink" onClick={onMedia}>
             Añadir imagen

@@ -35,7 +35,7 @@ function MapaPage() {
       <Section title="1. Mapa de usuario">
         <ol className="list-decimal space-y-2 pl-5">
           <li>Llega a la portada y entiende que nada se publica sin su sí.</li>
-          <li>Pega la web o abre el ejemplo. Si la web no se lee, rellena el resumen a mano.</li>
+          <li>Pega la web o el nombre. Si no hay web, el mapa deja el nombre y la zona, y tú completas el resto.</li>
           <li>Corrige el resumen. Los huecos se quedan vacíos.</li>
           <li>Ve la primera publicación y revisa el resto por bloques.</li>
           <li>Aprueba, edita o pide otra versión. Puede guardar la cuenta cuando quiera.</li>

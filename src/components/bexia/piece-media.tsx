@@ -1,11 +1,6 @@
 import { useRef, useState } from "react";
-import { aiImageUrl, channelsOf, galleryFor, mediaFromFile } from "@/lib/bexia/media";
-import { CHANNEL_LABEL } from "@/lib/bexia/labels";
-import { cn } from "@/lib/cn";
-
-import type { Channel, Post, PostMedia } from "@/lib/bexia/types";
-
-const NETWORKS: Channel[] = ["instagram", "facebook", "tiktok", "google"];
+import { aiImageUrl, galleryFor, mediaFromFile } from "@/lib/bexia/media";
+import type { Post, PostMedia } from "@/lib/bexia/types";
 
 export function PieceMedia({
   post,
@@ -25,19 +20,7 @@ export function PieceMedia({
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [askAi, setAskAi] = useState(false);
-  const channels = channelsOf(post);
   const locked = post.status === "publicado";
-
-  function toggle(id: Channel) {
-    const has = channels.includes(id);
-    const next = has ? channels.filter((item) => item !== id) : [...channels, id];
-    if (next.length === 0) {
-      setNote("Tiene que quedar al menos una red.");
-      return;
-    }
-    setNote(next.length > 1 ? "Misma pieza, ajustada a cada red." : "");
-    onChange({ channels: next });
-  }
 
   async function onFile(file: File | undefined) {
     if (!file || locked) return;
@@ -64,47 +47,7 @@ export function PieceMedia({
 
   return (
     <div className="mt-4">
-      <p className="text-sm font-medium">Redes de esta pieza</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {NETWORKS.map((id) => {
-          const on = channels.includes(id);
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={on}
-              disabled={locked}
-              className={cn("min-h-11 rounded-full px-4 text-sm", on ? "bg-blue text-paper" : "border border-line bg-card text-ink")}
-              onClick={() => toggle(id)}
-            >
-              {CHANNEL_LABEL[id]}
-            </button>
-          );
-        })}
-      </div>
-      {channels.length > 1 ? (
-        <div className="mt-2 flex flex-wrap gap-2">
-          {channels.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={cn(
-                "min-h-11 rounded-full px-4 text-sm",
-                post.channel === item ? "bg-mist text-blue" : "border border-line bg-card",
-              )}
-              onClick={() => onChange({ channel: item })}
-            >
-              Ver como {CHANNEL_LABEL[item]}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <p className="mt-2 text-sm text-muted">
-        Marcar la red aquí no la conecta. Solo indica para qué red está esta pieza. Conectar la cuenta se hace en Redes, después de aprobar.
-      </p>
-      <p className="mt-2 text-sm text-muted">
-        Instagram va en vertical. Facebook, más cuadrada y con el texto corto. TikTok es un guion vertical, no un vídeo. Google es una actualización de la ficha, sin etiquetas.
-      </p>
+      <p className="text-sm text-muted">La red se elige encima de la publicación. Aquí solo añades la imagen o el vídeo.</p>
 
       <div className="mt-4" id="pieza-archivo" hidden={!open}>
         <p className="text-sm font-medium">Imagen o vídeo</p>

@@ -3,7 +3,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Frame } from "@/components/bexia/frame";
 import { Button } from "@/components/bexia/button";
 import { analyzeUrl } from "@/lib/bexia/analyze.functions";
+import { brandFromPlace } from "@/lib/bexia/engine";
 import { fieldClass } from "@/lib/bexia/labels";
+import { findBusiness, type PlaceHit } from "@/lib/bexia/search.functions";
 import { useBexia } from "@/lib/bexia/store";
 
 export const Route = createFileRoute("/brief")({
@@ -17,7 +19,7 @@ export const Route = createFileRoute("/brief")({
 
 function normalizeUrl(input: string) {
   const trimmed = input.trim();
-  if (!trimmed) return null;
+  if (!trimmed || trimmed.includes(" ")) return null;
   const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
     const url = new URL(withProtocol);
@@ -37,6 +39,7 @@ function BriefPage() {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [hits, setHits] = useState<PlaceHit[]>([]);
 
   useEffect(() => {
     if (!demo) return;
@@ -45,27 +48,73 @@ function BriefPage() {
     else setError("Ya tienes publicaciones aprobadas. Termina ese mes o bórralo desde Cuenta antes de cargar el ejemplo.");
   }, [demo, loadSample, navigate]);
 
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault();
-    const url = normalizeUrl(value);
-    if (!url) {
-      setError("Pega la dirección completa, por ejemplo https://tunegocio.es");
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      const result = await analyzeUrl({ data: { url } });
-      if (!result.ok) {
-        track("url_error");
-        setError(result.message);
+  function usePlace(hit: PlaceHit, note?: string) {
+    useBexia.getState().applyBrand(brandFromPlace({ ...hit, note }));
+  }
+
+  async function readSite(url: string, fallback?: PlaceHit) {
+    const result = await analyzeUrl({ data: { url } });
+    if (!result.ok) {
+      track("url_error");
+      if (fallback) {
+        usePlace(fallback, "Había una web en el mapa, pero no se ha podido leer. Seguimos con el nombre y la zona. Completa el resto.");
+        await navigate({ to: "/marca" });
         return;
       }
-      useBexia.getState().applyBrand(result.brand);
-      await navigate({ to: "/marca" });
+      setError(result.message);
+      return;
+    }
+    useBexia.getState().applyBrand(result.brand);
+    await navigate({ to: "/marca" });
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    const typed = value.trim();
+    const url = normalizeUrl(typed);
+    setBusy(true);
+    setError("");
+    setHits([]);
+    try {
+      if (url) {
+        await readSite(url);
+        return;
+      }
+      if (typed.length < 3) {
+        setError("Escribe la web o el nombre del negocio. Con el nombre buscamos en el mapa.");
+        return;
+      }
+      const found = await findBusiness({ data: { query: typed } });
+      if (!found.ok) {
+        setError(found.message);
+        return;
+      }
+      if (found.hits.length === 0) {
+        useBexia.getState().applyBrand(
+          brandFromPlace({
+            name: typed.slice(0, 80),
+            zone: "",
+            sector: "otro",
+            website: null,
+            note: "No hay una ficha con ese nombre en el mapa. No hemos inventado la web ni los servicios. Rellena solo lo que sepas.",
+          }),
+        );
+        await navigate({ to: "/marca" });
+        return;
+      }
+      if (found.hits.length === 1) {
+        const hit = found.hits[0]!;
+        if (hit.website) await readSite(hit.website, hit);
+        else {
+          usePlace(hit);
+          await navigate({ to: "/marca" });
+        }
+        return;
+      }
+      setHits(found.hits);
     } catch {
       track("url_error");
-      setError("No hemos podido leer esa web. Prueba de nuevo o rellena el resumen a mano.");
+      setError("No hemos podido buscar ahora. Puedes rellenar el resumen a mano.");
     } finally {
       setBusy(false);
     }
@@ -74,21 +123,20 @@ function BriefPage() {
   return (
     <Frame step={1}>
       <p className="text-sm font-medium uppercase tracking-wide text-coral">Brief</p>
-      <h1 className="mt-2 font-display text-4xl text-blue">Pega la web de tu negocio</h1>
+      <h1 className="mt-2 font-display text-4xl text-blue">La web o el nombre</h1>
       <p className="mt-3 text-lg">
-        Leemos la página pública para proponerte un resumen. No guardamos el HTML y no publicamos nada.
+        Si hay web, la leemos. Si no hay web, buscamos el nombre en el mapa público. No inventamos lo que no aparezca.
       </p>
       <form onSubmit={onSubmit} className="mt-6 space-y-3">
         <label className="block text-sm font-medium" htmlFor="web">
-          Dirección de la web
+          Web o nombre del negocio
         </label>
         <input
           id="web"
-          name="url"
-          inputMode="url"
-          autoCapitalize="none"
+          name="query"
+          autoCapitalize="off"
           autoCorrect="off"
-          placeholder="https://tunegocio.es"
+          placeholder="https://tunegocio.es o Panadería La Miga"
           className={fieldClass}
           value={value}
           onChange={(event) => setValue(event.target.value)}
@@ -100,15 +148,36 @@ function BriefPage() {
           </p>
         ) : null}
         <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={busy}>
-          {busy ? "Leyendo la página…" : "Leer mi web"}
+          {busy ? "Buscando…" : "Buscar mi negocio"}
         </Button>
       </form>
       {busy ? (
         <ol className="mt-6 space-y-2 text-sm text-muted" aria-live="polite">
-          <li>Comprobando que la dirección es pública.</li>
-          <li>Leyendo el texto visible.</li>
-          <li>Separando lo que dice la web de lo que falta.</li>
+          <li>Si es una web, leemos el texto visible.</li>
+          <li>Si es un nombre, lo buscamos en OpenStreetMap.</li>
+          <li>Lo que no aparezca se queda vacío para que lo confirmes.</li>
         </ol>
+      ) : null}
+      {hits.length > 1 ? (
+        <div className="mt-6 space-y-2">
+          <p className="text-sm font-medium">Hay varios con ese nombre. Elige el tuyo.</p>
+          {hits.map((hit) => (
+            <button
+              key={hit.line}
+              type="button"
+              className="block min-h-11 w-full rounded-2xl border border-line bg-card px-4 py-3 text-left"
+              onClick={() => {
+                if (hit.website) void readSite(hit.website, hit);
+                else {
+                  usePlace(hit);
+                  void navigate({ to: "/marca" });
+                }
+              }}
+            >
+              {hit.line}
+            </button>
+          ))}
+        </div>
       ) : null}
       <div className="mt-8 flex flex-col gap-3 text-sm">
         <button
@@ -126,8 +195,19 @@ function BriefPage() {
             type="button"
             className="text-left font-medium text-blue"
             onClick={() => {
-              const url = normalizeUrl(value) ?? "https://tunegocio.es";
-              startManual(url);
+              const url = normalizeUrl(value);
+              if (url) startManual(url);
+              else {
+                useBexia.getState().applyBrand(
+                  brandFromPlace({
+                    name: value.trim().slice(0, 80) || "Mi negocio",
+                    zone: "",
+                    sector: "otro",
+                    website: null,
+                    note: "Resumen a mano. No hemos leído una web.",
+                  }),
+                );
+              }
               void navigate({ to: "/marca" });
             }}
           >

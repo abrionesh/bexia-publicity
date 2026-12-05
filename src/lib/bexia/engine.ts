@@ -80,6 +80,29 @@ export function sampleBrand(): Brand {
   };
 }
 
+export function brandFromPlace(input: { name: string; zone: string; sector: string; website: string | null; note?: string }): Brand {
+  const meta = sectorMeta(input.sector);
+  const brand = emptyBrand(input.website || input.name);
+  const gaps = ["Propuesta de valor", "Servicios", "Público", "Llamada a la acción"];
+  if (!input.zone) gaps.push("Zona");
+  return {
+    ...brand,
+    url: input.website || "",
+    source: "manual",
+    name: input.name,
+    sector: meta.id,
+    sectorLabel: meta.label,
+    sensitive: meta.sensitive,
+    zone: input.zone,
+    gaps,
+    languageNote:
+      input.note ||
+      (input.website
+        ? ""
+        : "No hemos encontrado una web pública. El nombre y la zona salen del mapa. Completa solo lo que sepas: lo vacío no se inventa."),
+  };
+}
+
 export function emptyBrand(url: string): Brand {
   let host = url;
   try {

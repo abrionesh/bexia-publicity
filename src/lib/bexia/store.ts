@@ -346,9 +346,9 @@ export const useBexia = create<BexiaState & Actions>()(
             const asked = patch.channels?.filter(
               (item) => item === "instagram" || item === "facebook" || item === "tiktok" || item === "google",
             );
-            const channels = asked && asked.length > 0 ? asked : post.channels;
-            const pool = channels && channels.length > 0 ? channels : [post.channel];
-            const channel = patch.channel && pool.includes(patch.channel) ? patch.channel : pool.includes(post.channel) ? post.channel : pool[0]!;
+            const pool = asked && asked.length > 0 ? asked : post.channels && post.channels.length > 0 ? post.channels : [post.channel];
+            const channel = patch.channel ?? (pool.includes(post.channel) ? post.channel : pool[0]!);
+            const channels = pool.includes(channel) ? pool : [channel, ...pool];
             return {
               ...post,
               media: patch.media === undefined ? post.media : patch.media,
