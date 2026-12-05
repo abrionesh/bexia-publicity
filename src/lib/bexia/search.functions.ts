@@ -43,6 +43,60 @@ type NominatimRow = {
   address?: Record<string, string>;
 };
 
+async function probeHost(host: string, needle: string): Promise<PlaceHit | null> {
+  const page = `https://${host}`;
+  try {
+    const response = await fetch(page, {
+      redirect: "follow",
+      headers: { Accept: "text/html", "User-Agent": "BexIA/1.0 (demostracion; negocios locales en Espana)" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+    const type = response.headers.get("content-type") ?? "";
+    if (!type.includes("text/html") && !type.includes("text/plain")) return null;
+    const reader = response.body?.getReader();
+    let sample = "";
+    if (reader) {
+      const decoder = new TextDecoder();
+      while (sample.length < 6000) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        sample += decoder.decode(value, { stream: true });
+      }
+      await reader.cancel().catch(() => undefined);
+    }
+    if (!sample.toLowerCase().includes(needle)) return null;
+    const finalUrl = response.url.startsWith("http") ? response.url : page;
+    return {
+      name: host,
+      zone: "",
+      sector: "otro",
+      website: finalUrl,
+      line: `${host} · web encontrada, sin escribir https`,
+    };
+  } catch {
+    return {
+      name: host,
+      zone: "",
+      sector: "otro",
+      website: null,
+      line: `${host} · no se ha podido abrir`,
+    };
+  }
+}
+
+async function sitesForName(query: string): Promise<PlaceHit[]> {
+  if (query.includes(" ")) return [];
+  const slug = query
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
+  if (slug.length < 3 || slug.length > 40) return [];
+  const found = await Promise.all([probeHost(`${slug}.es`, slug), probeHost(`${slug}.com`, slug)]);
+  return found.filter((hit): hit is PlaceHit => Boolean(hit));
+}
+
 export const findBusiness = createServerFn({ method: "POST" })
   .validator((data: { query?: string }) => {
     const query = typeof data?.query === "string" ? data.query.replace(/\s+/g, " ").trim() : "";
@@ -50,6 +104,7 @@ export const findBusiness = createServerFn({ method: "POST" })
     return { query };
   })
   .handler(async ({ data }): Promise<SearchResponse> => {
+    const sitesPromise = sitesForName(data.query);
     const url = new URL("https://nominatim.openstreetmap.org/search");
     url.searchParams.set("q", data.query);
     url.searchParams.set("format", "json");
@@ -63,10 +118,9 @@ export const findBusiness = createServerFn({ method: "POST" })
         headers: { Accept: "application/json", "User-Agent": "BexIA/1.0 (demostracion; negocios locales en Espana)" },
         signal: AbortSignal.timeout(12000),
       });
-      if (!response.ok) return { ok: true, hits: [] };
-      rows = (await response.json()) as NominatimRow[];
+      if (response.ok) rows = (await response.json()) as NominatimRow[];
     } catch {
-      return { ok: true, hits: [] };
+      rows = [];
     }
     const hits: PlaceHit[] = [];
     for (const row of rows) {
@@ -86,5 +140,14 @@ export const findBusiness = createServerFn({ method: "POST" })
         line: [name, zone || "Sin zona en el mapa", website ? "Tiene web" : "Sin web"].join(" · ").slice(0, 140),
       });
     }
-    return { ok: true, hits };
+    const sites = await sitesPromise;
+    const opened = sites.some((hit) => hit.website);
+    const seen = new Set(hits.map((hit) => hit.website).filter(Boolean));
+    if (opened) {
+      for (const site of sites) {
+        if (site.website && seen.has(site.website)) continue;
+        hits.unshift(site);
+      }
+    }
+    return { ok: true, hits: hits.slice(0, 6) };
   });

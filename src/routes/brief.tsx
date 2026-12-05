@@ -125,7 +125,7 @@ function BriefPage() {
       <p className="text-sm font-medium uppercase tracking-wide text-coral">Brief</p>
       <h1 className="mt-2 font-display text-4xl text-blue">La web o el nombre</h1>
       <p className="mt-3 text-lg">
-        Si hay web, la leemos. Si no hay web, buscamos el nombre en el mapa público. No inventamos lo que no aparezca.
+        Si hay web, la leemos. Puedes escribir asexia.es, sin https. Si solo pones el nombre, buscamos el .es y el .com, y también el mapa. No inventamos lo que no aparezca.
       </p>
       <form onSubmit={onSubmit} className="mt-6 space-y-3">
         <label className="block text-sm font-medium" htmlFor="web">
@@ -136,7 +136,7 @@ function BriefPage() {
           name="query"
           autoCapitalize="off"
           autoCorrect="off"
-          placeholder="https://tunegocio.es o Panadería La Miga"
+          placeholder="tunegocio.es o AsExIA"
           className={fieldClass}
           value={value}
           onChange={(event) => setValue(event.target.value)}

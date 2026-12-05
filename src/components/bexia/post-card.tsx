@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Bookmark, Heart, MessageCircle, Play, Send } from "lucide-react";
 import { originLine } from "@/lib/bexia/ai/catalog";
 import { FORMAT_LABEL, STATUS_LABEL } from "@/lib/bexia/labels";
-import { readBlobUrl } from "@/lib/bexia/media";
+import { galleryFor, readBlobUrl } from "@/lib/bexia/media";
 import type { Post, PostMedia } from "@/lib/bexia/types";
 import { cn } from "@/lib/cn";
 
@@ -83,7 +83,10 @@ export function PostCard({
   const [slide, setSlide] = useState(0);
   const slides = post.slides.length > 0 ? post.slides : [post.hook];
   const current = slides[Math.min(slide, slides.length - 1)] ?? post.hook;
-  const { url, failed, setFailed } = useMediaUrl(post.media);
+  const free = !post.media;
+  const plates = galleryFor(name);
+  const plate = plates[[...post.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % plates.length]!;
+  const { url, failed, setFailed } = useMediaUrl(post.media ?? plate.media);
   const showMedia = Boolean(url) && !failed;
   const mark = initial(name);
 
@@ -123,7 +126,9 @@ export function PostCard({
       )}
 
       <p className="mt-2 text-sm text-muted">{originLine(post)}</p>
-      {post.media ? (
+      {free ? (
+        <p className="mt-1 text-sm text-muted">Imagen gratuita de BexIA para componer la pieza. No es una foto del negocio. Puedes cambiarla.</p>
+      ) : post.media ? (
         <p className="mt-1 text-sm text-muted">
           {post.media.origin === "ia" ? "Imagen de un modelo gratuito. Revísala." : post.media.origin === "galeria" ? "Galería de BexIA." : "Archivo de este dispositivo."}{" "}
           {post.media.label}
