@@ -53,6 +53,7 @@ function initial(): BexiaState {
     events: [],
     bornAt: new Date().toISOString(),
     support: [],
+    appointments: [],
     cloudSavedAt: null,
     ai: normalizeAi(null),
   };
@@ -157,6 +158,7 @@ type Actions = {
   setPlan: (plan: PlanId) => void;
   setConsent: (patch: Partial<Consents>) => void;
   addSupport: (message: string, email: string) => void;
+  addAppointment: (input: { name: string; when: string; contact: string; topic: string }) => void;
   markNoticesRead: () => void;
   addBrand: () => { ok: boolean; reason?: string };
   setActive: (id: string) => void;
@@ -556,6 +558,21 @@ export const useBexia = create<BexiaState & Actions>()(
           ...state,
           support: [...state.support, { at: new Date().toISOString(), message: message.slice(0, 1000), email: email.slice(0, 120) }].slice(-20),
         })),
+      addAppointment: (input) =>
+        set((state) => ({
+          ...state,
+          appointments: [
+            {
+              id: `cita-${Date.now()}`,
+              at: new Date().toISOString(),
+              name: input.name.trim().slice(0, 80),
+              when: input.when.trim().slice(0, 80),
+              contact: input.contact.trim().slice(0, 120),
+              topic: input.topic.trim().slice(0, 280),
+            },
+            ...(state.appointments ?? []),
+          ].slice(0, 20),
+        })),
       markNoticesRead: () =>
         set((state) => ({ ...state, notices: state.notices.map((notice) => ({ ...notice, read: true })) })),
       addBrand: () => {
@@ -662,7 +679,7 @@ export const useBexia = create<BexiaState & Actions>()(
           ...file.networks,
         },
       }));
-      return { ...current, ...saved, files, ai: normalizeAi(saved?.ai ?? current.ai) };
+      return { ...current, ...saved, files, appointments: saved?.appointments ?? [], ai: normalizeAi(saved?.ai ?? current.ai) };
     } },
   ),
 );

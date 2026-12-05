@@ -29,6 +29,7 @@ function githubDraftUrl(text: string) {
 
 function AyudaPage() {
   const addSupport = useBexia((state) => state.addSupport);
+  const appointments = useBexia((state) => state.appointments ?? []);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [done, setDone] = useState("");
@@ -47,6 +48,25 @@ function AyudaPage() {
           </div>
         ))}
       </dl>
+      {appointments.length > 0 ? (
+        <div className="mt-8">
+          <h2 className="font-display text-3xl text-blue">Citas pedidas a Ana</h2>
+          <p className="mt-2 text-sm text-muted">Son solicitudes. La hora no está confirmada y no salen de este dispositivo.</p>
+          <ul className="mt-3 space-y-2">
+            {appointments.map((item) => (
+              <li key={item.id} className="rounded-2xl border border-line bg-card p-4 text-sm">
+                <p className="font-medium">{item.when}</p>
+                <p className="text-muted">
+                  {item.name || "Sin nombre"} · {item.contact}
+                  {item.topic ? ` · ${item.topic}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="mt-6 text-sm text-muted">Para una duda rápida o una cita, abre Ana. Está abajo a la derecha.</p>
+      )}
       <form
         className="mt-8 space-y-3"
         onSubmit={(event) => {

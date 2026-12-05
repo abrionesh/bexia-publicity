@@ -129,6 +129,15 @@ export type SupportNote = {
   email: string;
 };
 
+export type AppointmentRequest = {
+  id: string;
+  at: string;
+  name: string;
+  when: string;
+  contact: string;
+  topic: string;
+};
+
 export type AiLedger = {
   month: string;
   day: string;
@@ -165,6 +174,7 @@ export type BexiaState = {
   events: FunnelEvent[];
   bornAt: string;
   support: SupportNote[];
+  appointments: AppointmentRequest[];
   cloudSavedAt: string | null;
   ai: AiSettings;
 };
