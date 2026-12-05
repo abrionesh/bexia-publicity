@@ -66,7 +66,7 @@ function BancoPage() {
   const list = blockPosts;
   const post = list.find((item) => item.id === file.focusId) ?? list.find((item) => item.status === "borrador") ?? list[0] ?? null;
   const place = post ? list.findIndex((item) => item.id === post.id) : -1;
-  const viewChannel = post ? (channelsOf(post).includes(post.channel) ? post.channel : channelsOf(post)[0]!) : "instagram";
+  const viewChannel = post?.channel ?? "instagram";
   const shown = post ? viewFor(post, viewChannel, file.brand.name) : null;
   const flags = shown ? safetyIssues(postText(shown)) : [];
   const allowance = planById(plan).approvals;
@@ -75,15 +75,21 @@ function BancoPage() {
 
   function lookAs(id: Channel) {
     if (!post || post.status === "publicado") return;
+    setPiece(post.id, { channel: id });
+    showPiece();
+  }
+
+  function toggleHere() {
+    if (!post || post.status === "publicado") return;
     const marked = channelsOf(post);
-    if (post.channel === id && marked.length > 1) {
+    const id = post.channel;
+    if (marked.includes(id)) {
+      if (marked.length === 1) return;
       const next = marked.filter((item) => item !== id);
       setPiece(post.id, { channels: next, channel: next[0] });
-    } else {
-      const channels = marked.includes(id) ? marked : [...marked, id];
-      setPiece(post.id, { channels, channel: id });
+      return;
     }
-    showPiece();
+    setPiece(post.id, { channels: [...marked, id], channel: id });
   }
 
   function showPiece() {
@@ -160,7 +166,6 @@ function BancoPage() {
           <div className="mx-auto mb-3 flex max-w-sm flex-wrap gap-2" role="group" aria-label="Ver la pieza en una red">
             {(["instagram", "facebook", "tiktok", "google"] as Channel[]).map((id) => {
               const seeing = shown.channel === id;
-              const marked = channelsOf(post).includes(id);
               return (
                 <button
                   key={id}
@@ -170,14 +175,19 @@ function BancoPage() {
                   onClick={() => lookAs(id)}
                 >
                   {CHANNEL_LABEL[id]}
-                  {marked && !seeing ? " · incluida" : ""}
                 </button>
               );
             })}
           </div>
           <p className="mx-auto mb-3 max-w-sm text-sm text-muted">
-            La rellena es la vista de ahora. Pulsa otra para ver cómo queda. Si ya está incluida, pulsa otra vez la activa para quitarla.
+            Pulsa una red para ver la pieza así. No la incluye hasta que lo digas.
           </p>
+          {post.status !== "publicado" &&
+          (!channelsOf(post).includes(post.channel) || channelsOf(post).length > 1) ? (
+            <button type="button" className="mx-auto mb-3 block min-h-11 text-sm font-medium text-blue" onClick={toggleHere}>
+              {channelsOf(post).includes(post.channel) ? "Quitar esta red" : `Incluir en ${CHANNEL_LABEL[post.channel]}`}
+            </button>
+          ) : null}
           <PostCard
             key={`${post.id}-${shown.channel}`}
             post={shown}

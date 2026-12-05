@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, startOfMonth, startOfWeek } from "date-fns";
+import { es } from "date-fns/locale";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Frame } from "@/components/bexia/frame";
 import { Button } from "@/components/bexia/button";
 import {
@@ -18,6 +20,96 @@ import { fieldClass } from "@/lib/bexia/labels";
 import { useBexia } from "@/lib/bexia/store";
 import type { BlockId } from "@/lib/bexia/types";
 import { cn } from "@/lib/cn";
+
+function AdminCalendar() {
+  const appointments = useBexia((state) => state.appointments ?? []);
+  const diagnoses = useBexia((state) => state.diagnoses ?? []);
+  const [cursor, setCursor] = useState(() => new Date());
+  const [selected, setSelected] = useState(() => new Date());
+  const days = useMemo(() => {
+    const start = startOfWeek(startOfMonth(cursor), { weekStartsOn: 1 });
+    const end = endOfWeek(endOfMonth(cursor), { weekStartsOn: 1 });
+    return eachDayOfInterval({ start, end });
+  }, [cursor]);
+  const dated = appointments.filter((item) => item.slot);
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (jumped.current || dated.length === 0) return;
+    jumped.current = true;
+    const next = new Date(dated[0]!.slot);
+    setSelected(next);
+    setCursor(next);
+  }, [dated]);
+  const onDay = dated.filter((item) => isSameDay(new Date(item.slot), selected));
+
+  return (
+    <section className="mt-6 rounded-2xl border border-line bg-card p-4">
+      <h2 className="font-display text-2xl text-blue">Citas</h2>
+      <p className="mt-1 text-sm text-muted">Las que pide Claudia. No están confirmadas y no salen de este dispositivo.</p>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <button type="button" className="min-h-11 px-2 text-sm" onClick={() => setCursor(addMonths(cursor, -1))} aria-label="Mes anterior">
+          Anterior
+        </button>
+        <p className="font-medium capitalize">{format(cursor, "LLLL yyyy", { locale: es })}</p>
+        <button type="button" className="min-h-11 px-2 text-sm" onClick={() => setCursor(addMonths(cursor, 1))} aria-label="Mes siguiente">
+          Siguiente
+        </button>
+      </div>
+      <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs text-muted">
+        {["L", "M", "X", "J", "V", "S", "D"].map((day) => (
+          <span key={day}>{day}</span>
+        ))}
+      </div>
+      <div className="mt-1 grid grid-cols-7 gap-1">
+        {days.map((day) => {
+          const count = dated.filter((item) => isSameDay(new Date(item.slot), day)).length;
+          return (
+            <button
+              key={day.toISOString()}
+              type="button"
+              onClick={() => setSelected(day)}
+              className={cn(
+                "flex min-h-11 flex-col items-center justify-center rounded-lg text-sm",
+                isSameDay(day, selected) ? "bg-blue text-paper" : "bg-paper",
+                !isSameMonth(day, cursor) && "text-muted",
+              )}
+            >
+              {format(day, "d")}
+              {count > 0 ? <span className="mt-1 size-1.5 rounded-full bg-coral" /> : null}
+            </button>
+          );
+        })}
+      </div>
+      <ul className="mt-3 space-y-2">
+        {onDay.length === 0 ? <li className="text-sm text-muted">Este día no hay citas.</li> : null}
+        {onDay.map((item) => (
+          <li key={item.id} className="rounded-xl bg-paper px-3 py-2 text-sm">
+            <p className="font-medium">
+              {format(new Date(item.slot), "HH:mm")} · {item.when}
+            </p>
+            <p className="text-muted">
+              {item.name || "Sin nombre"} · {item.contact}
+              {item.topic ? ` · ${item.topic}` : ""}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <h3 className="mt-6 font-display text-xl text-blue">Diagnósticos guardados</h3>
+      <p className="mt-1 text-sm text-muted">{diagnoses.length === 0 ? "Todavía no hay ninguno." : `${diagnoses.length} en este dispositivo.`}</p>
+      <ul className="mt-2 space-y-2">
+        {diagnoses.map((item) => (
+          <li key={item.id} className="rounded-xl bg-paper px-3 py-2 text-sm">
+            <p className="font-medium">{item.name || "Sin nombre"}</p>
+            <p className="text-muted">
+              {new Date(item.at).toLocaleString("es-ES")}
+              {item.zone ? ` · ${item.zone}` : ""} · {item.source === "manual" ? "Sin web leída" : item.source}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export const Route = createFileRoute("/administracion")({
   component: AdminPage,
@@ -106,6 +198,7 @@ function AdminPage() {
       <p className="mt-3">
         El mes se rellena con plantillas. Un modelo solo entra si pulsas Pulir en una pieza. Primero lo gratis. Grok va al final y nace apagado en el pago.
       </p>
+      <AdminCalendar />
 
       <section className="mt-6 rounded-2xl border border-line bg-card p-4" aria-label="Gasto del mes">
         <div className="flex items-baseline justify-between gap-3">

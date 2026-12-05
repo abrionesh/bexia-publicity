@@ -188,7 +188,7 @@ export function Claudia() {
       return;
     }
     addAppointment({ name, when, contact, topic });
-    const done = "Cita anotada en este dispositivo. No está confirmada: es una solicitud. La verás en Ayuda.";
+    const done = "Cita anotada. No está confirmada. Queda en Ayuda y en el calendario de administración.";
     setLines((current) => [...current, { from: "claudia", text: done } satisfies Turn].slice(-8));
     setName("");
     setContact("");
@@ -202,7 +202,7 @@ export function Claudia() {
     <>
       <button
         type="button"
-        className="fixed bottom-20 right-4 z-40 min-h-11 rounded-full bg-blue px-4 text-sm font-medium text-paper shadow-md md:bottom-6 md:right-6"
+        className="fixed bottom-44 right-4 z-40 min-h-11 rounded-full bg-blue px-4 text-sm font-medium text-paper shadow-md md:bottom-6 md:right-6"
         onClick={() => {
           setOpen(true);
           speak(lines[lines.length - 1]?.text || GREETING);
@@ -215,7 +215,7 @@ export function Claudia() {
           <section
             role="dialog"
             aria-labelledby="claudia-titulo"
-            className="absolute inset-x-4 bottom-24 flex max-h-[75vh] flex-col overflow-hidden rounded-2xl border border-line bg-card p-4 shadow-lg md:inset-x-auto md:bottom-20 md:right-6 md:w-96"
+            className="absolute inset-x-4 bottom-56 flex max-h-[60vh] flex-col overflow-hidden rounded-2xl border border-line bg-card p-4 shadow-lg md:inset-x-auto md:bottom-20 md:right-6 md:w-96"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">

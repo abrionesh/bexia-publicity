@@ -3,6 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { GenerationRunner } from "@/components/bexia/runner";
 import { Claudia } from "@/components/bexia/claudia";
+import { CookieNotice } from "@/components/bexia/cookies";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "BexIA";
@@ -43,6 +44,7 @@ export const Route = createRootRoute({
         <AuthProvider>
           <GenerationRunner />
           <Claudia />
+          <CookieNotice />
           <Outlet />
         </AuthProvider>
         <Scripts />

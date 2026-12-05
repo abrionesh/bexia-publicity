@@ -105,8 +105,23 @@ export type Consents = {
   privacy: boolean;
   marketing: boolean;
   aiTraining: boolean;
+  cookies: boolean;
   aiTrainingAt: string | null;
   privacyAt: string | null;
+  marketingAt: string | null;
+  cookiesAt: string | null;
+};
+
+export type Diagnosis = {
+  id: string;
+  at: string;
+  name: string;
+  url: string;
+  zone: string;
+  sector: string;
+  valueProp: string;
+  services: string[];
+  source: string;
 };
 
 export type Notice = {
@@ -132,6 +147,7 @@ export type SupportNote = {
 export type AppointmentRequest = {
   id: string;
   at: string;
+  slot: string;
   name: string;
   when: string;
   contact: string;
@@ -175,6 +191,7 @@ export type BexiaState = {
   bornAt: string;
   support: SupportNote[];
   appointments: AppointmentRequest[];
+  diagnoses: Diagnosis[];
   cloudSavedAt: string | null;
   ai: AiSettings;
 };

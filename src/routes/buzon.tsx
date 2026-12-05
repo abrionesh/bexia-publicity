@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, startOfMonth, startOfWeek } from "date-fns";
+import { addDays, addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, startOfMonth, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
 import { useMemo, useState } from "react";
 import { Frame } from "@/components/bexia/frame";
@@ -79,11 +79,31 @@ function BuzonPage() {
       {mode === "calendario" ? (
         <div className="mt-5">
           <div className="flex items-center justify-between gap-2">
-            <button type="button" className="min-h-11 px-3" onClick={() => setCursor(addMonths(cursor, -1))} aria-label="Mes anterior">
+            <button
+              type="button"
+              className="min-h-11 px-3"
+              aria-label={week ? "Semana anterior" : "Mes anterior"}
+              onClick={() => {
+                const next = week ? addDays(selected, -7) : addMonths(cursor, -1);
+                setCursor(next);
+                if (week) setSelected(next);
+              }}
+            >
               Anterior
             </button>
-            <h2 className="font-display text-2xl capitalize text-blue">{format(cursor, "LLLL yyyy", { locale: es })}</h2>
-            <button type="button" className="min-h-11 px-3" onClick={() => setCursor(addMonths(cursor, 1))} aria-label="Mes siguiente">
+            <h2 className="font-display text-2xl capitalize text-blue">
+              {week ? `${format(days[0]!, "d MMM", { locale: es })} – ${format(days[days.length - 1]!, "d MMM", { locale: es })}` : format(cursor, "LLLL yyyy", { locale: es })}
+            </h2>
+            <button
+              type="button"
+              className="min-h-11 px-3"
+              aria-label={week ? "Semana siguiente" : "Mes siguiente"}
+              onClick={() => {
+                const next = week ? addDays(selected, 7) : addMonths(cursor, 1);
+                setCursor(next);
+                if (week) setSelected(next);
+              }}
+            >
               Siguiente
             </button>
           </div>

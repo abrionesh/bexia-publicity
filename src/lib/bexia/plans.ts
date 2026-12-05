@@ -27,7 +27,7 @@ export const PLANS: {
     approvals: 20,
     brands: 1,
     posts: 20,
-    blurb: "Un mes: 10 piezas para Instagram y 10 para Facebook. Una marca.",
+    blurb: "Un mes en Instagram, Facebook, TikTok y la ficha de Google. Una marca.",
   },
   {
     id: "pro",
@@ -36,7 +36,7 @@ export const PLANS: {
     approvals: 40,
     brands: 3,
     posts: 40,
-    blurb: "Cuarenta publicaciones, hasta tres marcas y más regeneraciones.",
+    blurb: "Cuarenta publicaciones en las cuatro redes, hasta tres marcas y más regeneraciones.",
   },
 ];
 

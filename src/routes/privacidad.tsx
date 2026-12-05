@@ -16,7 +16,11 @@ function PrivacyPage() {
         </p>
         <h2 className="font-display text-3xl text-blue">Qué guardamos</h2>
         <p>
-          La dirección de tu web, el resumen que confirmas, los textos, el plan elegido, los consentimientos y, si creas cuenta, tu correo. No guardamos el HTML de la página. No pedimos tarjeta.
+          La dirección de tu web, cada diagnóstico que pedimos (nombre, zona, sector y lo que la página confirma), los textos, las citas, el plan elegido, los consentimientos y, si creas cuenta, tu correo. Se guardan en este dispositivo y, si aceptas el tratamiento, en tu cuenta. No guardamos el HTML de la página. No pedimos tarjeta.
+        </p>
+        <h2 className="font-display text-3xl text-blue">Cookies</h2>
+        <p>
+          Una cookie necesaria recuerda si aceptaste. No mide visitas. Los envíos comerciales solo se activan si marcas esa casilla. Puedes cambiarlo en Cuenta.
         </p>
         <h2 className="font-display text-3xl text-blue">Para qué</h2>
         <p>Para preparar y dejar que revises las publicaciones. El envío real a redes y el cobro no están activos en esta versión.</p>
@@ -28,7 +32,7 @@ function PrivacyPage() {
         <p>Desde Cuenta puedes descargar tus datos y eliminarlos. También puedes corregir el resumen y cada texto. Si quieres cerrar la cuenta de acceso, escríbenos desde Ayuda.</p>
         <h2 className="font-display text-3xl text-blue">Mensajes de ayuda</h2>
         <p>
-          El texto de Ayuda se publica como incidencia en un repositorio público de GitHub. El correo que escribas no se envía: se queda en este dispositivo. La cita que anotes con Claudia también se queda aquí: no se confirma sola ni se envía a un calendario externo. Si le hablas, el audio lo trata el reconocimiento del navegador; BexIA no lo almacena.
+          El texto de Ayuda se publica como incidencia en un repositorio público de GitHub. El correo que escribas no se envía: se queda en este dispositivo. La cita de Claudia se guarda en el calendario de administración de este dispositivo: no se confirma sola ni se envía a un calendario externo. Si le hablas, el audio lo trata el reconocimiento del navegador; BexIA no lo almacena.
         </p>
         <h2 className="font-display text-3xl text-blue">Condiciones de uso</h2>
         <p>

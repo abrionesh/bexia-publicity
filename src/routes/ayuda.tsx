@@ -65,7 +65,7 @@ function AyudaPage() {
           </ul>
         </div>
       ) : (
-        <p className="mt-6 text-sm text-muted">Para una duda rápida o una cita, abre Claudia. Está abajo a la derecha.</p>
+        <p className="mt-6 text-sm text-muted">Para una duda rápida o una cita, abre Claudia. La cita queda en el calendario de Administración.</p>
       )}
       <form
         className="mt-8 space-y-3"

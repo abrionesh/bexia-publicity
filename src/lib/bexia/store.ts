@@ -12,6 +12,7 @@ import type {
   BrandFile,
   Channel,
   Consents,
+  Diagnosis,
   Notice,
   PlanId,
   Post,
@@ -23,8 +24,11 @@ const emptyConsents = (): Consents => ({
   privacy: false,
   marketing: false,
   aiTraining: false,
+  cookies: false,
   aiTrainingAt: null,
   privacyAt: null,
+  marketingAt: null,
+  cookiesAt: null,
 });
 
 function blankFile(id: string): BrandFile {
@@ -54,9 +58,44 @@ function initial(): BexiaState {
     bornAt: new Date().toISOString(),
     support: [],
     appointments: [],
+    diagnoses: [],
     cloudSavedAt: null,
     ai: normalizeAi(null),
   };
+}
+
+function slotFromWhen(when: string) {
+  const day = new Date();
+  const text = when.toLowerCase();
+  if (text.includes("mañana")) day.setDate(day.getDate() + 1);
+  else if (text.includes("semana que viene")) {
+    const delta = (8 - day.getDay()) % 7 || 7;
+    day.setDate(day.getDate() + delta);
+  } else {
+    const toFriday = (5 - day.getDay() + 7) % 7;
+    day.setDate(day.getDate() + (toFriday === 0 ? 0 : toFriday));
+  }
+  day.setHours(text.includes("tarde") ? 17 : 10, 0, 0, 0);
+  return day.toISOString();
+}
+
+function rememberDiagnosis(list: Diagnosis[] | undefined, brand: Brand): Diagnosis[] {
+  const item: Diagnosis = {
+    id: `diag-${Date.now()}`,
+    at: new Date().toISOString(),
+    name: brand.name,
+    url: brand.url,
+    zone: brand.zone,
+    sector: brand.sectorLabel,
+    valueProp: brand.valueProp,
+    services: brand.services.slice(0, 8),
+    source: brand.source,
+  };
+  if (!item.name.trim()) return list ?? [];
+  const prev = list ?? [];
+  const last = prev[0];
+  if (last && last.name === item.name && last.url === item.url && last.valueProp === item.valueProp) return prev;
+  return [item, ...prev].slice(0, 40);
 }
 
 function fileOf(state: BexiaState) {
@@ -125,7 +164,7 @@ function sanitizeBrand(brand: Brand): Brand {
 
 export type CloudPayload = Pick<
   BexiaState,
-  "files" | "activeId" | "plan" | "planAt" | "consents" | "events" | "bornAt" | "support" | "notices"
+  "files" | "activeId" | "plan" | "planAt" | "consents" | "events" | "bornAt" | "support" | "notices" | "appointments" | "diagnoses"
 >;
 
 type Actions = {
@@ -182,16 +221,19 @@ export const useBexia = create<BexiaState & Actions>()(
           const current = fileOf(state);
           const next = sanitizeBrand({ ...brand, confirmed: false });
           return withEvent(
-            putFile(state, {
-              ...current,
-              brand: next,
-              label: next.name || current.label,
-              posts: [],
-              revealed: 0,
-              focusId: null,
-              phase: "brand",
-              archive: shelve(current.archive, current.posts),
-            }),
+            {
+              ...putFile(state, {
+                ...current,
+                brand: next,
+                label: next.name || current.label,
+                posts: [],
+                revealed: 0,
+                focusId: null,
+                phase: "brand",
+                archive: shelve(current.archive, current.posts),
+              }),
+              diagnoses: rememberDiagnosis(state.diagnoses, next),
+            },
             "url_ok",
             next.source,
           );
@@ -348,9 +390,13 @@ export const useBexia = create<BexiaState & Actions>()(
             const asked = patch.channels?.filter(
               (item) => item === "instagram" || item === "facebook" || item === "tiktok" || item === "google",
             );
-            const pool = asked && asked.length > 0 ? asked : post.channels && post.channels.length > 0 ? post.channels : [post.channel];
-            const channel = patch.channel ?? (pool.includes(post.channel) ? post.channel : pool[0]!);
-            const channels = pool.includes(channel) ? pool : [channel, ...pool];
+            const channels = asked && asked.length > 0 ? asked : post.channels && post.channels.length > 0 ? post.channels : [post.channel];
+            const channel =
+              patch.channel === "instagram" || patch.channel === "facebook" || patch.channel === "tiktok" || patch.channel === "google"
+                ? patch.channel
+                : channels.includes(post.channel)
+                  ? post.channel
+                  : channels[0]!;
             return {
               ...post,
               media: patch.media === undefined ? post.media : patch.media,
@@ -454,7 +500,8 @@ export const useBexia = create<BexiaState & Actions>()(
         if (post.status !== "aprobado" && post.status !== "programado") {
           return { ok: false, reason: "Aprueba el texto antes de elegir hora." };
         }
-        const connected = Boolean(current.networks[post.channel]);
+        const target = (post.channels ?? [post.channel]).includes(post.channel) ? post.channel : (post.channels?.[0] ?? post.channel);
+        const connected = Boolean(current.networks[target]);
         if (!connected) return { ok: false, reason: "Conecta esa red antes de programar. No pedimos acceso hasta que hayas aprobado algo." };
         if (Number.isNaN(new Date(iso).getTime()) || new Date(iso).getTime() < Date.now() + 60_000) {
           return { ok: false, reason: "Elige una hora futura, al menos un minuto por delante." };
@@ -477,7 +524,8 @@ export const useBexia = create<BexiaState & Actions>()(
         if (post.status !== "aprobado" && post.status !== "programado" && post.status !== "error") {
           return { ok: false, reason: "Solo se publica lo que ya está aprobado." };
         }
-        const connected = Boolean(current.networks[post.channel]);
+        const target = (post.channels ?? [post.channel]).includes(post.channel) ? post.channel : (post.channels?.[0] ?? post.channel);
+        const connected = Boolean(current.networks[target]);
         if (!connected) return { ok: false, reason: "Falta conectar la red de esta publicación." };
         if (fail) {
           set((latest) => {
@@ -503,7 +551,7 @@ export const useBexia = create<BexiaState & Actions>()(
           return withNotice(
             next,
             "Marcada como publicada",
-            "En esta demostración no sale a Instagram ni a Facebook. Queda registrada en tu panel.",
+            "En esta demostración no sale a la red. Queda registrada en tu panel.",
           );
         });
         return { ok: true };
@@ -549,6 +597,10 @@ export const useBexia = create<BexiaState & Actions>()(
         set((state) => {
           const consents = { ...state.consents, ...patch };
           if (patch.privacy) consents.privacyAt = new Date().toISOString();
+          if (patch.privacy === false) consents.privacyAt = null;
+          if (patch.marketing === true) consents.marketingAt = new Date().toISOString();
+          if (patch.marketing === false) consents.marketingAt = null;
+          if (patch.cookies) consents.cookiesAt = new Date().toISOString();
           if (patch.aiTraining === true) consents.aiTrainingAt = new Date().toISOString();
           if (patch.aiTraining === false) consents.aiTrainingAt = null;
           return { ...state, consents };
@@ -565,6 +617,7 @@ export const useBexia = create<BexiaState & Actions>()(
             {
               id: `cita-${Date.now()}`,
               at: new Date().toISOString(),
+              slot: slotFromWhen(input.when),
               name: input.name.trim().slice(0, 80),
               when: input.when.trim().slice(0, 80),
               contact: input.contact.trim().slice(0, 120),
@@ -597,6 +650,8 @@ export const useBexia = create<BexiaState & Actions>()(
           bornAt: payload.bornAt || state.bornAt,
           support: payload.support || [],
           notices: payload.notices || [],
+          appointments: payload.appointments || [],
+          diagnoses: payload.diagnoses || [],
           cloudSavedAt: new Date().toISOString(),
         })),
       wipe: () => set((state) => ({ ...initial(), ai: normalizeAi(state.ai), events: [{ name: "datos_borrados", at: new Date().toISOString() }] })),
@@ -612,6 +667,8 @@ export const useBexia = create<BexiaState & Actions>()(
           bornAt: state.bornAt,
           support: state.support,
           notices: state.notices,
+          appointments: state.appointments ?? [],
+          diagnoses: state.diagnoses ?? [],
         };
       },
       setAi: (patch) =>
@@ -679,7 +736,15 @@ export const useBexia = create<BexiaState & Actions>()(
           ...file.networks,
         },
       }));
-      return { ...current, ...saved, files, appointments: saved?.appointments ?? [], ai: normalizeAi(saved?.ai ?? current.ai) };
+      return {
+        ...current,
+        ...saved,
+        files,
+        appointments: saved?.appointments ?? [],
+        diagnoses: saved?.diagnoses ?? [],
+        consents: { ...emptyConsents(), ...saved?.consents },
+        ai: normalizeAi(saved?.ai ?? current.ai),
+      };
     } },
   ),
 );
