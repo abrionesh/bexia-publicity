@@ -14,12 +14,15 @@ const mainNav = [
 ] as const;
 
 const moreNav = [
-  { to: "/administracion", label: "Administración" },
   { to: "/planes", label: "Planes y precios" },
   { to: "/redes", label: "Redes" },
   { to: "/cuenta", label: "Cuenta" },
   { to: "/ayuda", label: "Ayuda" },
   { to: "/privacidad", label: "Privacidad" },
+] as const;
+
+const teamNav = [
+  { to: "/administracion", label: "Administración" },
   { to: "/mapa", label: "Mapa de producto" },
   { to: "/asexia", label: "Panel AsExIA" },
 ] as const;
@@ -98,7 +101,7 @@ export function Frame({ children, step }: { children: ReactNode; step?: 1 | 2 | 
       >
         Saltar al contenido
       </a>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-line bg-card px-4 py-6 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-line bg-card px-4 pt-6 pb-24 md:flex">
         <Logo />
         <p className="mt-4 text-sm text-muted">Nada se publica sin tu sí.</p>
         <nav className="mt-8 flex flex-col gap-1" aria-label="Principal">
@@ -124,11 +127,24 @@ export function Frame({ children, step }: { children: ReactNode; step?: 1 | 2 | 
             </Link>
           ))}
         </div>
+        <details className="mt-4">
+          <summary className="min-h-11 cursor-pointer list-none rounded-xl px-3 py-2 text-sm text-muted hover:bg-mist">
+            Para el equipo
+          </summary>
+          <p className="px-3 pb-2 text-sm text-muted">No hace falta para revisar ni publicar.</p>
+          <div className="flex flex-col gap-1 text-sm">
+            {teamNav.map((item) => (
+              <Link key={item.to} to={item.to} className="min-h-11 rounded-xl px-3 py-2 text-muted hover:bg-mist hover:text-ink">
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <Link to="/administracion" className="mt-1 block rounded-xl px-3 py-2 text-sm text-muted hover:bg-mist hover:text-ink">
+            <span className="block font-medium text-ink">Coste de los modelos</span>
+            <span className="block">{formatEur(ready ? spent : 0)} este mes. No es un cargo a tu tarjeta.</span>
+          </Link>
+        </details>
         <p className="mt-auto rounded-xl bg-mist px-3 py-2 text-sm text-blue">Plan {planById(ready ? plan : "gratis").name}</p>
-        <Link to="/administracion" className="mt-2 rounded-xl px-3 py-2 text-sm text-muted hover:bg-mist hover:text-ink">
-          <span className="block font-medium text-ink">Coste de los modelos</span>
-          <span className="block">{formatEur(ready ? spent : 0)} este mes. No es un cargo a tu tarjeta.</span>
-        </Link>
       </aside>
       <div className="md:pl-60">
         <header className="flex items-center justify-between px-4 py-3 md:px-8">
@@ -204,6 +220,12 @@ export function Frame({ children, step }: { children: ReactNode; step?: 1 | 2 | 
             <div className="flex flex-col">
               {moreNav.map((item) => (
                 <Link key={item.to} to={item.to} className="min-h-11 py-2 text-lg" onClick={() => setMore(false)}>
+                  {item.label}
+                </Link>
+              ))}
+              <p className="mt-4 text-sm text-muted">Para el equipo. No hace falta para revisar ni publicar.</p>
+              {teamNav.map((item) => (
+                <Link key={item.to} to={item.to} className="min-h-11 py-2 text-lg text-muted" onClick={() => setMore(false)}>
                   {item.label}
                 </Link>
               ))}

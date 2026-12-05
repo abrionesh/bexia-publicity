@@ -25,6 +25,7 @@ export function PieceMedia({
   const [gallery, setGallery] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [askAi, setAskAi] = useState(false);
   const channels = channelsOf(post);
   const locked = post.status === "publicado";
 
@@ -100,7 +101,10 @@ export function PieceMedia({
         </div>
       ) : null}
       <p className="mt-2 text-sm text-muted">
-        Instagram va en vertical y con hasta cinco etiquetas. Facebook va más cuadrada, con dos etiquetas y una línea hacia la web. El texto es el mismo.
+        Marcar la red aquí no la conecta. Solo indica para qué red está esta pieza. Conectar la cuenta se hace en Redes, después de aprobar.
+      </p>
+      <p className="mt-2 text-sm text-muted">
+        Instagram va en vertical, con el texto completo y hasta cinco etiquetas. Facebook va más cuadrada, con dos etiquetas y un texto corto que remite a la web.
       </p>
 
       <div className="mt-4" id="pieza-archivo" hidden={!open}>
@@ -121,16 +125,37 @@ export function PieceMedia({
             type="button"
             className="min-h-12 rounded-full border border-line bg-card px-4 text-blue"
             disabled={locked || busy}
-            onClick={() =>
-              useMedia(
-                { kind: "image", label: "Imagen generada", origin: "ia", remote: aiImageUrl(post.hook) },
-                "Imagen pedida a un modelo gratuito. No es una foto de tu local ni lleva marcas. Revísala.",
-              )
-            }
+            onClick={() => setAskAi(true)}
           >
             Generar imagen con IA
           </button>
         </div>
+        {askAi ? (
+          <div className="mt-3 rounded-2xl bg-mist px-4 py-3 text-sm">
+            <p>
+              La imagen se pide fuera de este dispositivo, a un modelo gratuito. Solo enviamos el titular de la pieza, no tu web ni datos de clientes. No es una foto de tu local.
+            </p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                className="min-h-11 rounded-full bg-blue px-4 text-paper"
+                disabled={locked || busy}
+                onClick={() => {
+                  useMedia(
+                    { kind: "image", label: "Imagen generada", origin: "ia", remote: aiImageUrl(post.hook) },
+                    "Imagen pedida. Revísala: no es una foto de tu local.",
+                  );
+                  setAskAi(false);
+                }}
+              >
+                Pedir la imagen
+              </button>
+              <button type="button" className="min-h-11 rounded-full border border-line bg-card px-4" onClick={() => setAskAi(false)}>
+                Ahora no
+              </button>
+            </div>
+          </div>
+        ) : null}
         <input
           ref={input}
           type="file"

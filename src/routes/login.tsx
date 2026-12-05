@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Logo } from "@/components/bexia/frame";
 import { Button } from "@/components/bexia/button";
@@ -27,7 +27,8 @@ function LoginPage() {
   const { user, isPending } = useCurrentUserState();
   const navigate = useNavigate();
   const setConsent = useBexia((state) => state.setConsent);
-  const [mode, setMode] = useState<"entrar" | "crear">("crear");
+  const alta = useRouterState({ select: (state) => state.location.searchStr.includes("alta=1") });
+  const [mode, setMode] = useState<"entrar" | "crear">(alta ? "crear" : "entrar");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

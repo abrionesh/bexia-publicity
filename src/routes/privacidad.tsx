@@ -26,6 +26,10 @@ function PrivacyPage() {
         </p>
         <h2 className="font-display text-3xl text-blue">Tus derechos</h2>
         <p>Desde Cuenta puedes descargar tus datos y eliminarlos. También puedes corregir el resumen y cada texto. Si quieres cerrar la cuenta de acceso, escríbenos desde Ayuda.</p>
+        <h2 className="font-display text-3xl text-blue">Mensajes de ayuda</h2>
+        <p>
+          El texto de Ayuda se publica como incidencia en un repositorio público de GitHub. El correo que escribas no se envía: se queda en este dispositivo.
+        </p>
         <h2 className="font-display text-3xl text-blue">Condiciones de uso</h2>
         <p>
           Tú revisas antes de publicar. No está permitido usar BexIA para afirmaciones médicas, legales o financieras que no puedas respaldar, ni para contenido ofensivo o que use marcas ajenas sin licencia. No prometemos seguidores ni ventas.

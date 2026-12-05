@@ -6,15 +6,21 @@ export function channelsOf(post: Pick<Post, "channel" | "channels">): Channel[] 
 }
 
 export function viewFor(post: Post, channel: Channel, name: string): Post {
-  const line = `Más contexto en la web de ${name}.`;
-  const base = post.caption
+  const stripped = post.caption
     .replace(/\n*Más contexto en la web de [^.\n]+\.?\s*/g, "\n\n")
+    .replace(/\n*Si quieres el detalle, está en la web de [^.\n]+\.?\s*/g, "\n\n")
+    .replace(/\n*No añadimos nada que no esté ahí\.?\s*/g, "\n\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+  const legal = stripped.split(/\n\n+/).find((part) => part.startsWith("Información general")) ?? "";
   if (channel === "facebook") {
-    return { ...post, channel, caption: `${base}\n\n${line}`, hashtags: post.hashtags.slice(0, 2) };
+    const lead = (stripped.split(/\n\n+/)[0] ?? `${name}.`).split(/(?<=[.!?])\s+/)[0] ?? stripped;
+    const caption = [lead, `Si quieres el detalle, está en la web de ${name}. No añadimos nada que no esté ahí.`, legal]
+      .filter(Boolean)
+      .join("\n\n");
+    return { ...post, channel, caption, hashtags: post.hashtags.slice(0, 2) };
   }
-  return { ...post, channel, caption: base, hashtags: post.hashtags.slice(0, 5) };
+  return { ...post, channel, caption: stripped, hashtags: post.hashtags.slice(0, 5) };
 }
 
 function svg(body: string) {

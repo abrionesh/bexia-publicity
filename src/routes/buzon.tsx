@@ -166,19 +166,12 @@ function BuzonPage() {
             : ""
         }
         confirmLabel="Publicar"
-        extraLabel="Probar el aviso de error"
         checkLabel="He leído el texto y quiero publicarlo."
         onClose={() => setTarget(null)}
         onConfirm={() => {
           if (!target) return;
           const result = publish(target.id, false);
           setNote(result.ok ? "Quedó registrada como publicada. No ha salido a la red." : result.reason ?? "No se ha publicado.");
-          setTarget(null);
-        }}
-        onExtra={() => {
-          if (!target) return;
-          const result = publish(target.id, true);
-          setNote(result.reason ?? "Error simulado.");
           setTarget(null);
         }}
       />

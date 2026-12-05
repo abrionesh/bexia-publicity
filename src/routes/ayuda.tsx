@@ -4,6 +4,7 @@ import { Frame } from "@/components/bexia/frame";
 import { Button } from "@/components/bexia/button";
 import { fieldClass } from "@/lib/bexia/labels";
 import { useBexia } from "@/lib/bexia/store";
+import { sendSupport } from "@/lib/bexia/support.functions";
 
 export const Route = createFileRoute("/ayuda")({
   component: AyudaPage,
@@ -17,11 +18,22 @@ const faqs = [
   ["¿Prometéis más clientes?", "No. Preparamos contenido revisable. El alcance no se puede garantizar."],
 ];
 
+function githubDraftUrl(text: string) {
+  const title = text.split("\n")[0]?.replace(/\s+/g, " ").slice(0, 80) || "Mensaje desde BexIA";
+  const body = `${text}\n\n---\nEnviado desde Ayuda de BexIA. El correo no se incluye.`;
+  const url = new URL("https://github.com/abrionesh/bexia-publicity/issues/new");
+  url.searchParams.set("title", title);
+  url.searchParams.set("body", body);
+  return url.toString();
+}
+
 function AyudaPage() {
   const addSupport = useBexia((state) => state.addSupport);
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState("");
+  const [formError, setFormError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   return (
     <Frame>
@@ -39,15 +51,41 @@ function AyudaPage() {
         className="mt-8 space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
-          if (message.trim().length < 8) return;
-          addSupport(message.trim(), email.trim());
-          setDone(true);
-          setMessage("");
+          if (message.trim().length < 8) {
+            setFormError("Escribe al menos una frase, unos 8 caracteres. Así sabemos qué necesitas.");
+            setDone("");
+            return;
+          }
+          const text = message.trim();
+          const reply = email.trim();
+          setBusy(true);
+          setFormError("");
+          setDone("");
+          void sendSupport({ data: { message: text } })
+            .then((result) => {
+              addSupport(text, reply);
+              setMessage("");
+              if (result.ok) setDone(result.url);
+              else {
+                const url = githubDraftUrl(text);
+                window.open(url, "_blank", "noopener,noreferrer");
+                setDone(url);
+              }
+            })
+            .catch(() => {
+              addSupport(text, reply);
+              setMessage("");
+              const url = githubDraftUrl(text);
+              const opened = window.open(url, "_blank", "noopener,noreferrer");
+              setDone(url);
+              if (!opened) setFormError("No se ha abierto sola. Usa el enlace: el texto ya está escrito en GitHub.");
+            })
+            .finally(() => setBusy(false));
         }}
       >
         <h2 className="font-display text-3xl text-blue">Escribir al equipo</h2>
         <p className="text-sm text-muted">
-          Queda guardado en este dispositivo. Si guardas la cuenta, viaja con tus datos. No lo hemos enviado a un servidor de soporte externo.
+          Se abre una incidencia pública en GitHub. No escribas datos de clientes ni contraseñas: cualquiera puede leerla. El correo se queda en este dispositivo y no se publica.
         </p>
         <label className="block text-sm font-medium">
           Mensaje
@@ -57,8 +95,22 @@ function AyudaPage() {
           Correo, solo si quieres respuesta
           <input className={`${fieldClass} mt-1`} type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
-        <Button type="submit">Dejar el mensaje</Button>
-        {done ? <p className="text-sm text-sage">Mensaje guardado aquí. No ha salido de BexIA.</p> : null}
+        <Button type="submit" disabled={busy}>
+          {busy ? "Enviando a GitHub…" : "Enviar a GitHub"}
+        </Button>
+        {formError ? (
+          <p className="text-sm text-coral" role="alert">
+            {formError}
+          </p>
+        ) : null}
+        {done ? (
+          <p className="text-sm text-sage" role="status">
+            {done.includes("/issues/new") ? "No se ha creado sola. " : "Mensaje enviado. "}
+            <a href={done} className="font-medium text-blue" target="_blank" rel="noreferrer">
+              {done.includes("/issues/new") ? "Terminar el envío en GitHub" : "Verlo en GitHub"}
+            </a>
+          </p>
+        ) : null}
       </form>
       <Link to="/privacidad" className="mt-6 inline-block text-sm text-blue">
         Privacidad y condiciones

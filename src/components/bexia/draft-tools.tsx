@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/bexia/button";
 import { polishDraft } from "@/lib/bexia/ai/desk.functions";
-import { modelById, normalizeAi, planCalls } from "@/lib/bexia/ai/catalog";
+import { normalizeAi, planCalls } from "@/lib/bexia/ai/catalog";
 import { TEMPLATES } from "@/lib/bexia/engine";
 import { fieldClass } from "@/lib/bexia/labels";
 import { useBexia } from "@/lib/bexia/store";
@@ -35,7 +35,6 @@ export function DraftTools({ postId }: { postId: string }) {
     budgetMicro: ai.budgetMicroEur,
     maxOutput: ai.maxOutput,
   });
-  const next = modelById(route.calls[0] ?? "");
 
   async function polish() {
     const current = templates.find((item) => item.id === selected);
@@ -93,7 +92,7 @@ export function DraftTools({ postId }: { postId: string }) {
   return (
     <div className="mt-4 rounded-2xl border border-line bg-card p-4">
       <p className="text-sm font-medium">Cómo se redacta esta pieza</p>
-      <p className="mt-1 text-sm text-muted">La plantilla no llama a nadie. Pulir recorre el orden de Administración, se detiene en el primero que responda y sustituye el texto guardado.</p>
+      <p className="mt-1 text-sm text-muted">La plantilla no llama a nadie y no tiene coste. Pulir el texto pide una redacción nueva y se detiene en el primer modelo disponible.</p>
       <label className="mt-3 block text-sm font-medium">
         Plantilla
         <select
@@ -123,16 +122,10 @@ export function DraftTools({ postId }: { postId: string }) {
           Aplicar plantilla
         </Button>
         <Button variant="quiet" disabled={busy || Boolean(route.blocked)} onClick={() => void polish()}>
-          {busy ? "Llamando…" : next ? `Pulir con ${next.label}` : "Pulir con IA"}
+          {busy ? "Un momento…" : "Pulir el texto"}
         </Button>
       </div>
-      <p className="mt-2 text-sm text-muted">
-        {route.blocked
-          ? route.blocked
-          : next
-            ? `${next.provider}. ${next.paid ? "De pago, dentro del tope." : "Cuota gratuita: 0 €."} Máximo ${ai.maxOutput} tokens de salida.`
-            : "No hay un modelo remoto disponible."}
-      </p>
+      {route.blocked ? <p className="mt-2 text-sm text-muted">{route.blocked}</p> : null}
       {message ? (
         <p className="mt-2 text-sm text-blue" role="status">
           {message}

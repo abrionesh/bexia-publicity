@@ -181,6 +181,11 @@ function whoWhere(audience: string, zone: string) {
   return "";
 }
 
+function firstSentence(value: string) {
+  const cut = value.split(/(?<=[.!?])\s+/)[0] ?? value;
+  return endSentence(cut);
+}
+
 function ctaSentence(cta: string) {
   const clean = cleanLine(cta);
   if (!clean) return "";
@@ -202,6 +207,8 @@ function compose(brand: Brand, seed: Seed) {
   const thing = rawThing && !/[.!?]/.test(rawThing) ? rawThing : "";
   const place = whoWhere(audience, zone);
   const step = ctaSentence(cta);
+  const talk = thing ? `Hoy hablamos de ${thing}.` : "";
+  const mentionValue = seed.block === "beneficio" && Math.abs(seed.angle) % 6 === 0 && Boolean(value);
 
   let hook = name;
   let paragraphs: string[] = [];
@@ -211,28 +218,23 @@ function compose(brand: Brand, seed: Seed) {
     if (angle === 0) {
       hook = service || name;
       paragraphs = [
-        [zone ? `${name}, en ${zone}.` : `${name}.`, value ? endSentence(value) : thing ? `Hablamos de ${thing}.` : ""]
-          .filter(Boolean)
-          .join(" "),
+        zone ? `${name}, en ${zone}.` : `${name}.`,
+        mentionValue ? firstSentence(value) : talk,
         audience ? `Está pensado para ${lowerFirst(audience)}.` : "",
         step,
       ];
     } else if (angle === 1) {
-      hook = "Qué puedes pedirnos";
+      hook = service ? cleanLine(service).slice(0, 42) : "Qué puedes pedir";
       paragraphs = [
-        thing ? `En ${name} puedes pedir ${thing}.` : `En ${name} puedes pedir lo que hacemos.`,
-        value ? endSentence(value) : "",
+        thing ? `En ${name} nos ocupamos de ${thing}.` : `En ${name} esto es lo que hacemos.`,
         place,
         step,
       ];
     } else {
       hook = name;
       paragraphs = [
-        thing
-          ? `Si nos buscas, ${name} hace ${thing}.`
-          : `Si nos buscas, esto es lo que hace ${name}.`,
-        value ? endSentence(value) : "",
-        place,
+        thing ? `Si nos buscas por ${thing}, este es el sitio.` : `Si nos buscas, este es ${name}.`,
+        audience ? `Está pensado para ${lowerFirst(audience)}.` : "",
         step,
       ];
     }
@@ -242,9 +244,7 @@ function compose(brand: Brand, seed: Seed) {
       hook = "Antes de decidir";
       paragraphs = [
         `Antes de hablar de ${thing || name}, dejamos claro lo que no inventamos: ni precios, ni plazos, ni opiniones.`,
-        value
-          ? `Lo que sí está confirmado: ${lowerFirst(value).replace(/\.$/, "")}.`
-          : `Lo que sí está escrito es lo que hace ${name}.`,
+        thing ? `Lo que sí podemos contar es ${thing}.` : `Lo que sí podemos contar es lo que ya está en la web de ${name}.`,
         step,
       ];
     } else if (angle === 1) {
@@ -297,7 +297,8 @@ function compose(brand: Brand, seed: Seed) {
   }
 
   if (seed.channel === "facebook") {
-    paragraphs = [...paragraphs, `Más contexto en la web de ${name}.`];
+    const lead = (paragraphs.find((item) => item.trim()) ?? `${name}.`).split(/(?<=[.!?])\s+/)[0] ?? `${name}.`;
+    paragraphs = [lead, `Si quieres el detalle, está en la web de ${name}. No añadimos nada que no esté ahí.`];
   }
 
   const legal = disclaimer(brand);

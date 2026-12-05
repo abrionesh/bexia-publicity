@@ -70,7 +70,7 @@ export function PostCard({
         <span className="rounded-full bg-blue px-3 py-1 text-paper">{CHANNEL_LABEL[post.channel]}</span>
         {onMedia ? (
           <button type="button" className="min-h-11 rounded-full bg-paper-2 px-4 text-ink" onClick={onMedia}>
-            {FORMAT_LABEL[post.format]} · elegir
+            Añadir imagen
           </button>
         ) : (
           <span className="rounded-full bg-paper-2 px-3 py-1 text-ink">{FORMAT_LABEL[post.format]}</span>
@@ -111,18 +111,22 @@ export function PostCard({
           ) : null}
           {failed ? <p className="mb-3 text-sm">No se ha podido mostrar el archivo.</p> : null}
           {post.format === "carrusel" && slides.length > 1 && !showMedia ? (
-            <div className="mb-3 flex items-center gap-2">
+            <div className="mb-3 flex items-center gap-1">
               {slides.map((item, index) => (
                 <button
                   key={`${item}-${index}`}
                   type="button"
                   aria-label={`Lámina ${index + 1}`}
                   onClick={() => setSlide(index)}
-                  className={cn(
-                    "size-3 rounded-full",
-                    index === slide ? "bg-coral" : post.layout === 0 ? "bg-paper/40" : "bg-line",
-                  )}
-                />
+                  className="grid size-11 place-items-center"
+                >
+                  <span
+                    className={cn(
+                      "size-3 rounded-full",
+                      index === slide ? "bg-coral" : post.layout === 0 ? "bg-paper/40" : "bg-line",
+                    )}
+                  />
+                </button>
               ))}
             </div>
           ) : null}

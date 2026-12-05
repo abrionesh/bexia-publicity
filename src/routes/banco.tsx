@@ -32,8 +32,10 @@ function BancoPage() {
   const extendMonth = useBexia((state) => state.extendMonth);
   const setPiece = useBexia((state) => state.setPiece);
   const [message, setMessage] = useState("");
+  const [tone, setTone] = useState<"ok" | "bad">("ok");
   const [regenBlock, setRegenBlock] = useState(false);
-  const [mediaOpen, setMediaOpen] = useState(true);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   if (!file.brand || file.phase === "empty") {
     return (
@@ -109,17 +111,11 @@ function BancoPage() {
             zone={file.brand.zone}
             onMedia={() => {
               setMediaOpen(true);
-              document.getElementById("pieza-archivo")?.scrollIntoView({ behavior: "smooth", block: "center" });
+              window.setTimeout(() => {
+                document.getElementById("pieza-archivo")?.scrollIntoView({ behavior: "smooth", block: "center" });
+              }, 50);
             }}
           />
-          <PieceMedia
-            post={post}
-            name={file.brand.name}
-            open={mediaOpen}
-            onOpen={() => setMediaOpen(true)}
-            onChange={(patch) => setPiece(post.id, patch)}
-          />
-          <DraftTools postId={post.id} />
           {flags.length > 0 ? (
             <div className="mt-4 rounded-2xl bg-coral-soft px-4 py-3 text-sm text-coral-deep">
               {flags.map((flag) => (
@@ -136,32 +132,37 @@ function BancoPage() {
               </label>
             </div>
           ) : null}
-          {message ? (
-            <p className="mt-3 text-sm text-coral" role="status">
-              {message}
-            </p>
-          ) : null}
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <div className="fixed inset-x-0 bottom-[4.5rem] z-20 border-t border-line bg-card/95 px-4 py-3 md:bottom-0 md:left-60">
+            {message ? (
+              <p className={cn("mb-2 text-sm", tone === "ok" ? "text-sage" : "text-coral")} role="status">
+                {message}
+              </p>
+            ) : null}
             {post.status === "borrador" || post.status === "error" ? (
               <Button
                 size="lg"
+                className="w-full md:w-auto"
                 disabled={flags.length > 0 && !post.riskAccepted}
                 onClick={() => {
                   const result = approve(post.id);
-                  if (!result.ok) setMessage(result.reason ?? "No se ha podido aprobar.");
-                  else {
-                    setMessage("");
-                    focusNext();
+                  if (!result.ok) {
+                    setTone("bad");
+                    setMessage(result.reason ?? "No se ha podido aprobar.");
+                  } else {
+                    setTone("ok");
+                    setMessage("Quedó aprobada. No se ha publicado.");
                   }
                 }}
               >
                 {limit ? "Límite del plan alcanzado" : "Aprobar publicación"}
               </Button>
             ) : (
-              <Button size="lg" variant="quiet" onClick={() => focusNext()}>
+              <Button size="lg" className="w-full md:w-auto" variant="quiet" onClick={() => focusNext()}>
                 Siguiente en el bloque
               </Button>
             )}
+          </div>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <Link to="/banco/$postId" params={{ postId: post.id }} className={buttonVariants({ variant: "quiet" })}>
               Editar texto
             </Link>
@@ -170,6 +171,7 @@ function BancoPage() {
               disabled={post.status === "publicado"}
               onClick={() => {
                 regenerateOne(post.id);
+                setTone("ok");
                 setMessage("Hay una versión nueva. La anterior queda en el historial.");
               }}
             >
@@ -197,6 +199,24 @@ function BancoPage() {
               </li>
             ))}
           </ul>
+          <div className="mt-6 flex flex-col gap-2 border-t border-line pt-4">
+            <button type="button" className="min-h-11 text-left font-medium text-blue" onClick={() => setMediaOpen((open) => !open)}>
+              {mediaOpen ? "Ocultar imagen y redes" : "Imagen, vídeo y redes"}
+            </button>
+            <button type="button" className="min-h-11 text-left font-medium text-blue" onClick={() => setToolsOpen((open) => !open)}>
+              {toolsOpen ? "Ocultar la redacción" : "Cambiar la redacción"}
+            </button>
+          </div>
+          {mediaOpen ? (
+            <PieceMedia
+              post={post}
+              name={file.brand.name}
+              open
+              onOpen={() => setMediaOpen(true)}
+              onChange={(patch) => setPiece(post.id, patch)}
+            />
+          ) : null}
+          {toolsOpen ? <DraftTools postId={post.id} /> : null}
         </div>
       ) : (
         <p className="mt-6 text-muted">Este bloque todavía se está preparando.</p>
@@ -215,6 +235,7 @@ function BancoPage() {
           Ir al buzón cuando hayas aprobado alguna
         </Link>
       </div>
+      <div className="h-28" />
       <ConfirmDialog
         open={regenBlock}
         title="Regenerar el bloque"

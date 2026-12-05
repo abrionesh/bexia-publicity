@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Frame } from "@/components/bexia/frame";
 import { Button } from "@/components/bexia/button";
@@ -23,9 +23,9 @@ function CuentaPage() {
         fallback={
           <div className="mt-4">
             <p>Puedes probar el mes sin cuenta. Para guardarlo y volver otro día, entra con correo o Google.</p>
-            <Link to="/login" className="mt-4 inline-flex min-h-11 items-center font-medium text-blue">
-              Guardar con correo o Google
-            </Link>
+            <a href="/login?alta=1" className="mt-4 inline-flex min-h-11 items-center font-medium text-blue">
+              Crear cuenta
+            </a>
           </div>
         }
       >
