@@ -339,6 +339,8 @@ function makePost(brand: Brand, fileId: string, seed: Seed, index: number): Post
     templateId: templateFor(seed.block, seed.angle).id,
     origin: "plantilla",
     modelId: null,
+    media: null,
+    channels: [seed.channel],
   };
 }
 

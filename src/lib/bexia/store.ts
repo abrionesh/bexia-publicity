@@ -126,6 +126,7 @@ type Actions = {
   focusNext: () => void;
   approve: (id: string) => { ok: boolean; reason?: string };
   savePost: (id: string, patch: Partial<Post>) => void;
+  setPiece: (id: string, patch: Partial<Pick<Post, "media" | "channels" | "channel" | "format">>) => void;
   revertPost: (id: string, index: number) => void;
   regenerateOne: (id: string) => void;
   regenerateBlock: (block: BlockId, includeApproved: boolean) => void;
@@ -309,6 +310,28 @@ export const useBexia = create<BexiaState & Actions>()(
             return changed ? { ...next, versions: [...post.versions, snapshot(post)].slice(-12) } : next;
           });
           return withEvent(putFile(state, { ...current, posts }), "first_decision", "editar", true);
+        }),
+      setPiece: (id, patch) =>
+        set((state) => {
+          const current = fileOf(state);
+          const posts = current.posts.map((post) => {
+            if (post.id !== id || post.status === "publicado") return post;
+            const touchMedia = patch.media !== undefined || patch.format !== undefined;
+            const asked = patch.channels?.filter((item) => item === "instagram" || item === "facebook");
+            const channels = asked && asked.length > 0 ? asked : post.channels;
+            const pool = channels && channels.length > 0 ? channels : [post.channel];
+            const channel = patch.channel && pool.includes(patch.channel) ? patch.channel : pool.includes(post.channel) ? post.channel : pool[0]!;
+            return {
+              ...post,
+              media: patch.media === undefined ? post.media : patch.media,
+              format: patch.format ?? post.format,
+              channels,
+              channel,
+              status: touchMedia && post.status !== "borrador" ? "borrador" : post.status,
+              scheduledAt: touchMedia ? null : post.scheduledAt,
+            };
+          });
+          return putFile(state, { ...current, posts });
         }),
       revertPost: (id, index) =>
         set((state) => {

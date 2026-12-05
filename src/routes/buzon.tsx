@@ -6,6 +6,7 @@ import { Frame } from "@/components/bexia/frame";
 import { Button, buttonVariants } from "@/components/bexia/button";
 import { ConfirmDialog } from "@/components/bexia/dialog";
 import { CHANNEL_LABEL, STATUS_LABEL } from "@/lib/bexia/labels";
+import { channelsOf } from "@/lib/bexia/media";
 import { useBexia } from "@/lib/bexia/store";
 import type { Post, PostStatus } from "@/lib/bexia/types";
 import { formatWhen } from "@/lib/bexia/view";
@@ -192,7 +193,7 @@ function PostRow({ post, onPublish, onRetry }: { post: Post; onPublish: () => vo
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-muted">
-            {CHANNEL_LABEL[post.channel]} · {STATUS_LABEL[post.status]}
+            {channelsOf(post).map((item) => CHANNEL_LABEL[item]).join(" y ")} · {STATUS_LABEL[post.status]}
           </p>
           <p className="font-medium">{post.hook}</p>
           {when ? <p className="text-sm text-muted">{formatWhen(when)}</p> : null}

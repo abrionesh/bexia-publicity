@@ -4,8 +4,10 @@ import { Frame } from "@/components/bexia/frame";
 import { Button, buttonVariants } from "@/components/bexia/button";
 import { ConfirmDialog } from "@/components/bexia/dialog";
 import { DraftTools } from "@/components/bexia/draft-tools";
+import { PieceMedia } from "@/components/bexia/piece-media";
 import { PostCard } from "@/components/bexia/post-card";
 import { BLOCKS } from "@/lib/bexia/labels";
+import { channelsOf, viewFor } from "@/lib/bexia/media";
 import { planById, usedApprovals } from "@/lib/bexia/plans";
 import { postText, safetyIssues } from "@/lib/bexia/safety";
 import { useBexia } from "@/lib/bexia/store";
@@ -28,8 +30,10 @@ function BancoPage() {
   const regenerateBlock = useBexia((state) => state.regenerateBlock);
   const savePost = useBexia((state) => state.savePost);
   const extendMonth = useBexia((state) => state.extendMonth);
+  const setPiece = useBexia((state) => state.setPiece);
   const [message, setMessage] = useState("");
   const [regenBlock, setRegenBlock] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(true);
 
   if (!file.brand || file.phase === "empty") {
     return (
@@ -56,8 +60,9 @@ function BancoPage() {
   }
 
   const post = currentPost(file);
+  const shown = post ? viewFor(post, channelsOf(post).includes(post.channel) ? post.channel : channelsOf(post)[0]!, file.brand.name) : null;
   const visible = visibleInBlock(file);
-  const flags = post ? safetyIssues(postText(post)) : [];
+  const flags = shown ? safetyIssues(postText(shown)) : [];
   const allowance = planById(plan).approvals;
   const used = usedApprovals(file.posts);
   const limit = used >= allowance;
@@ -96,9 +101,24 @@ function BancoPage() {
         ))}
       </div>
 
-      {post ? (
+      {shown && post ? (
         <div className="mt-6">
-          <PostCard post={post} name={file.brand.name} zone={file.brand.zone} />
+          <PostCard
+            post={shown}
+            name={file.brand.name}
+            zone={file.brand.zone}
+            onMedia={() => {
+              setMediaOpen(true);
+              document.getElementById("pieza-archivo")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          />
+          <PieceMedia
+            post={post}
+            name={file.brand.name}
+            open={mediaOpen}
+            onOpen={() => setMediaOpen(true)}
+            onChange={(patch) => setPiece(post.id, patch)}
+          />
           <DraftTools postId={post.id} />
           {flags.length > 0 ? (
             <div className="mt-4 rounded-2xl bg-coral-soft px-4 py-3 text-sm text-coral-deep">

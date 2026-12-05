@@ -1,0 +1,549 @@
+import { n as safetyIssues } from "./safety-a0zLxAhg.mjs";
+//#region node_modules/.nitro/vite/services/ssr/assets/engine-Bp3vd1i_.js
+var TONES = [
+	{
+		id: "cercano",
+		label: "Cercano"
+	},
+	{
+		id: "profesional",
+		label: "Profesional"
+	},
+	{
+		id: "equilibrado",
+		label: "Cercano y profesional"
+	},
+	{
+		id: "sobrio",
+		label: "Sobrio"
+	},
+	{
+		id: "alegre",
+		label: "Alegre"
+	}
+];
+var SECTORS = [
+	{
+		id: "clinica",
+		label: "Clínica o centro de salud",
+		sensitive: true
+	},
+	{
+		id: "academia",
+		label: "Academia o formación",
+		sensitive: false
+	},
+	{
+		id: "restaurante",
+		label: "Restaurante, bar u obrador",
+		sensitive: false
+	},
+	{
+		id: "tienda",
+		label: "Tienda o comercio",
+		sensitive: false
+	},
+	{
+		id: "consultoria",
+		label: "Consultoría o servicios profesionales",
+		sensitive: true
+	},
+	{
+		id: "artesania",
+		label: "Artesanía o taller",
+		sensitive: false
+	},
+	{
+		id: "servicios",
+		label: "Servicios",
+		sensitive: false
+	},
+	{
+		id: "otro",
+		label: "Otro",
+		sensitive: false
+	}
+];
+var SECTOR_TAG = {
+	clinica: "salud",
+	academia: "formacion",
+	restaurante: "hosteleria",
+	tienda: "comercio",
+	consultoria: "serviciosprofesionales",
+	artesania: "artesania",
+	servicios: "servicios",
+	otro: "negociolocal"
+};
+function sectorMeta(id) {
+	return SECTORS.find((sector) => sector.id === id) ?? SECTORS[SECTORS.length - 1];
+}
+var TEMPLATES = [
+	{
+		id: "ben-servicio",
+		block: "beneficio",
+		angle: 0,
+		name: "El servicio, primero",
+		line: "Dice el servicio y el nombre. Sin adorno."
+	},
+	{
+		id: "ben-pedir",
+		block: "beneficio",
+		angle: 1,
+		name: "Qué puedes pedirnos",
+		line: "Lo que se puede pedir, con la propuesta confirmada."
+	},
+	{
+		id: "ben-buscar",
+		block: "beneficio",
+		angle: 2,
+		name: "Si nos buscas",
+		line: "Para quien llega buscando ese servicio."
+	},
+	{
+		id: "bar-antes",
+		block: "barrera",
+		angle: 0,
+		name: "Antes de decidir",
+		line: "Deja claro que no inventamos precios ni opiniones."
+	},
+	{
+		id: "bar-no",
+		block: "barrera",
+		angle: 1,
+		name: "Lo que no verás aquí",
+		line: "Sin reseñas inventadas ni promesas de resultados."
+	},
+	{
+		id: "bar-encaja",
+		block: "barrera",
+		angle: 2,
+		name: "¿Encaja contigo?",
+		line: "Invita a comprobar si el servicio encaja."
+	},
+	{
+		id: "bus-cuando",
+		block: "busqueda",
+		angle: 0,
+		name: "Cuando quieras",
+		line: "El siguiente paso es tu llamada a la acción."
+	},
+	{
+		id: "bus-paso",
+		block: "busqueda",
+		angle: 1,
+		name: "El siguiente paso",
+		line: "Una frase y la acción, sin rodeos."
+	},
+	{
+		id: "bus-leemos",
+		block: "busqueda",
+		angle: 2,
+		name: "Te leemos",
+		line: "Pregunta por el servicio y no pide una compra."
+	}
+];
+function templateFor(block, angle) {
+	const list = TEMPLATES.filter((item) => item.block === block);
+	return list[Math.abs(angle) % list.length] ?? TEMPLATES[0];
+}
+function templateById(id, block) {
+	return TEMPLATES.find((item) => item.id === id && item.block === block) ?? templateFor(block, 0);
+}
+function sampleBrand() {
+	return {
+		url: "https://ejemplo.bexia.es/obrador-la-miga",
+		source: "ejemplo",
+		language: "es",
+		languageNote: "",
+		name: "Obrador La Miga",
+		sector: "restaurante",
+		sectorLabel: "Restaurante, bar u obrador",
+		sensitive: false,
+		valueProp: "Bollería de obrador y pan, horneados cada mañana.",
+		services: [
+			"Pan de masa madre",
+			"Bollería del día",
+			"Encargos para celebraciones"
+		],
+		audience: "vecinos que quieren pan del día",
+		tone: "equilibrado",
+		zone: "Lavapiés, Madrid",
+		cta: "Pasar por el obrador o escribir para encargos",
+		quotes: ["Ejemplo de demostración. Este negocio no existe."],
+		gaps: [],
+		logoUrl: null,
+		accent: null,
+		confirmed: false
+	};
+}
+function emptyBrand(url) {
+	let host = url;
+	try {
+		host = new URL(url).hostname.replace(/^www\./, "");
+	} catch {}
+	return {
+		url,
+		source: "manual",
+		language: "es",
+		languageNote: "",
+		name: host,
+		sector: "otro",
+		sectorLabel: "Otro",
+		sensitive: false,
+		valueProp: "",
+		services: [],
+		audience: "",
+		tone: "equilibrado",
+		zone: "",
+		cta: "",
+		quotes: [],
+		gaps: [
+			"Propuesta de valor",
+			"Servicios",
+			"Público",
+			"Zona",
+			"Llamada a la acción"
+		],
+		logoUrl: null,
+		accent: null,
+		confirmed: false
+	};
+}
+function cleanLine(value) {
+	return value.replace(/\s+/g, " ").trim();
+}
+function usable(text) {
+	const value = cleanLine(text);
+	if (!value) return "";
+	if (safetyIssues(value).length > 0) return "";
+	return value;
+}
+function disclaimer(brand) {
+	if (brand.sector === "clinica") return "Información general del negocio. No sustituye una valoración profesional.";
+	if (brand.sector === "consultoria") return "Información general. No es asesoramiento personalizado ni una recomendación financiera o legal.";
+	return "";
+}
+function join(parts) {
+	return parts.map((part) => part.trim()).filter(Boolean).join("\n\n");
+}
+function slugTag(value) {
+	const clean = value.normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-zA-Z0-9]+/g, "");
+	if (clean.length < 3 || clean.length > 28) return "";
+	return clean;
+}
+function hashtags(brand, channel) {
+	const zone = brand.zone.split(",")[0] ?? "";
+	const tags = [
+		slugTag(brand.name),
+		SECTOR_TAG[brand.sector] ?? "negociolocal",
+		slugTag(zone),
+		"negociolocal"
+	];
+	return [...new Set(tags.map((tag) => tag.toLowerCase()))].filter(Boolean).slice(0, channel === "instagram" ? 5 : 2);
+}
+function lowerFirst(value) {
+	const clean = cleanLine(value);
+	if (!clean) return "";
+	return clean.charAt(0).toLowerCase() + clean.slice(1);
+}
+function endSentence(value) {
+	const clean = cleanLine(value);
+	if (!clean) return "";
+	return /[.!?…]$/.test(clean) ? clean : `${clean}.`;
+}
+function whoWhere(audience, zone) {
+	const who = audience ? `Está pensado para ${lowerFirst(audience)}` : "";
+	const where = zone ? `estamos en ${zone}` : "";
+	if (who && where) return `${who}. Estamos en ${zone}.`;
+	if (who) return `${who}.`;
+	if (where) return `Estamos en ${zone}.`;
+	return "";
+}
+function ctaSentence(cta) {
+	const clean = cleanLine(cta);
+	if (!clean) return "";
+	if (/[.!?…]$/.test(clean)) return clean;
+	return `El paso siguiente: ${lowerFirst(clean)}.`;
+}
+function compose(brand, seed) {
+	const service = brand.services.length ? brand.services[Math.abs(seed.serviceIndex) % brand.services.length] : "";
+	const name = cleanLine(brand.name) || "Tu negocio";
+	const value = usable(brand.valueProp);
+	const audience = usable(brand.audience);
+	const zone = usable(brand.zone);
+	const cta = usable(brand.cta) || `contactar con ${name}`;
+	const angle = Math.abs(seed.angle) % 3;
+	const rawThing = service ? lowerFirst(service).replace(/[.!?…]+$/g, "").trim() : "";
+	const thing = rawThing && !/[.!?]/.test(rawThing) ? rawThing : "";
+	const place = whoWhere(audience, zone);
+	const step = ctaSentence(cta);
+	let hook = name;
+	let paragraphs = [];
+	let slides = [];
+	if (seed.block === "beneficio") {
+		if (angle === 0) {
+			hook = service || name;
+			paragraphs = [
+				[zone ? `${name}, en ${zone}.` : `${name}.`, value ? endSentence(value) : thing ? `Hablamos de ${thing}.` : ""].filter(Boolean).join(" "),
+				audience ? `Está pensado para ${lowerFirst(audience)}.` : "",
+				step
+			];
+		} else if (angle === 1) {
+			hook = "Qué puedes pedirnos";
+			paragraphs = [
+				thing ? `En ${name} puedes pedir ${thing}.` : `En ${name} puedes pedir lo que hacemos.`,
+				value ? endSentence(value) : "",
+				place,
+				step
+			];
+		} else {
+			hook = name;
+			paragraphs = [
+				thing ? `Si nos buscas, ${name} hace ${thing}.` : `Si nos buscas, esto es lo que hace ${name}.`,
+				value ? endSentence(value) : "",
+				place,
+				step
+			];
+		}
+		slides = [
+			hook,
+			value || service || name,
+			zone || audience || name,
+			cta
+		].filter(Boolean).slice(0, 4);
+	} else if (seed.block === "barrera") {
+		if (angle === 0) {
+			hook = "Antes de decidir";
+			paragraphs = [
+				`Antes de hablar de ${thing || name}, dejamos claro lo que no inventamos: ni precios, ni plazos, ni opiniones.`,
+				value ? `Lo que sí está confirmado: ${lowerFirst(value).replace(/\.$/, "")}.` : `Lo que sí está escrito es lo que hace ${name}.`,
+				step
+			];
+		} else if (angle === 1) {
+			hook = "Sin reseñas inventadas";
+			paragraphs = [
+				`Las publicaciones de ${name} no llevan reseñas inventadas ni promesas de resultados.`,
+				thing ? `Hablamos de ${thing} solo con lo que ya está confirmado.` : "",
+				"Si quieres comprobarlo, la web es el sitio. Aquí no rellenamos huecos.",
+				step
+			];
+		} else {
+			hook = "¿Encaja contigo?";
+			paragraphs = [
+				`Si buscas ${thing || "este servicio"}${zone ? ` en ${zone}` : ""}, mira si encaja con lo que necesitas.`,
+				audience ? `Está pensado para ${lowerFirst(audience)}.` : "",
+				"Lo que no esté confirmado no lo damos por hecho.",
+				step
+			];
+		}
+		slides = [
+			hook,
+			"Sin precios inventados",
+			"Sin reseñas inventadas",
+			cta
+		];
+	} else {
+		if (angle === 0) {
+			hook = "Cuando quieras";
+			paragraphs = [
+				thing ? `Cuando quieras hablar de ${thing} con ${name}, el paso es concreto.` : `Cuando quieras hablar con ${name}, el paso es concreto.`,
+				step,
+				zone ? `${name} está en ${zone}.` : ""
+			];
+		} else if (angle === 1) {
+			hook = "El siguiente paso";
+			paragraphs = [
+				thing ? `Si ya tienes claro que te interesa ${thing}, no hace falta más texto.` : `Si quieres hablar con ${name}, no hace falta más texto.`,
+				step,
+				zone ? `La zona es ${zone}.` : ""
+			];
+		} else {
+			hook = "Te leemos";
+			paragraphs = [
+				`¿Hablamos de ${thing || "lo que hacemos"}?`,
+				step,
+				"Este mensaje no te pide una compra.",
+				zone ? `${name} está en ${zone}.` : ""
+			];
+		}
+		slides = [
+			hook,
+			service || name,
+			cta,
+			zone || name
+		].filter(Boolean).slice(0, 4);
+	}
+	if (seed.channel === "facebook") paragraphs = [...paragraphs, `Más contexto en la web de ${name}.`];
+	const legal = disclaimer(brand);
+	const caption = join([...paragraphs, legal]);
+	const reel = [
+		slides[0] ?? hook,
+		slides[1] ?? name,
+		cta
+	];
+	const finalSlides = seed.format === "reel" ? reel : seed.format === "carrusel" ? slides : [];
+	return {
+		hook: cleanLine(hook).slice(0, 80),
+		caption,
+		hashtags: hashtags(brand, seed.channel),
+		cta,
+		slides: finalSlides.map((slide) => cleanLine(slide).slice(0, 140)),
+		layout: seed.layout
+	};
+}
+function makePost(brand, fileId, seed, index) {
+	const body = compose(brand, seed);
+	return {
+		id: `${fileId}-p${index}`,
+		channel: seed.channel,
+		format: seed.format,
+		block: seed.block,
+		angle: seed.angle,
+		hook: body.hook,
+		caption: body.caption,
+		hashtags: body.hashtags,
+		cta: body.cta,
+		slides: body.slides,
+		layout: body.layout,
+		status: "borrador",
+		scheduledAt: null,
+		publishedAt: null,
+		error: null,
+		riskAccepted: false,
+		versions: [],
+		templateId: templateFor(seed.block, seed.angle).id,
+		origin: "plantilla",
+		modelId: null,
+		media: null,
+		channels: [seed.channel]
+	};
+}
+var FORMATS = [
+	"imagen",
+	"carrusel",
+	"reel"
+];
+function createMonth(brand, fileId, total) {
+	const copies = total >= 40 ? 2 : 1;
+	const recipe = [
+		{
+			block: "beneficio",
+			ig: 4,
+			fb: 4
+		},
+		{
+			block: "barrera",
+			ig: 3,
+			fb: 3
+		},
+		{
+			block: "busqueda",
+			ig: 3,
+			fb: 3
+		}
+	];
+	const plan = [];
+	for (let copy = 0; copy < copies; copy += 1) for (const row of recipe) {
+		for (let i = 0; i < row.ig; i += 1) plan.push({
+			block: row.block,
+			channel: "instagram"
+		});
+		for (let i = 0; i < row.fb; i += 1) plan.push({
+			block: row.block,
+			channel: "facebook"
+		});
+	}
+	return plan.slice(0, total).map((item, index) => makePost(brand, fileId, {
+		channel: item.channel,
+		format: FORMATS[index % FORMATS.length],
+		block: item.block,
+		angle: index,
+		serviceIndex: index,
+		layout: index % 3
+	}, index));
+}
+function snapshot(post) {
+	return {
+		at: (/* @__PURE__ */ new Date()).toISOString(),
+		hook: post.hook,
+		caption: post.caption,
+		hashtags: post.hashtags,
+		cta: post.cta,
+		slides: post.slides
+	};
+}
+function rerender(brand, post) {
+	const angle = post.angle + 1;
+	const next = compose(brand, {
+		channel: post.channel,
+		format: post.format,
+		block: post.block,
+		angle,
+		serviceIndex: angle,
+		layout: (post.layout + 1) % 3
+	});
+	return {
+		...post,
+		hook: next.hook,
+		caption: next.caption,
+		hashtags: next.hashtags,
+		cta: next.cta,
+		slides: next.slides,
+		layout: next.layout,
+		angle,
+		templateId: templateFor(post.block, angle).id,
+		origin: "plantilla",
+		modelId: null,
+		status: "borrador",
+		scheduledAt: null,
+		error: null,
+		riskAccepted: false,
+		versions: [...post.versions, snapshot(post)].slice(-12)
+	};
+}
+function fillFromTemplate(brand, post, templateId) {
+	const template = templateById(templateId, post.block);
+	const next = compose(brand, {
+		channel: post.channel,
+		format: post.format,
+		block: post.block,
+		angle: template.angle,
+		serviceIndex: template.angle,
+		layout: post.layout
+	});
+	return {
+		...post,
+		hook: next.hook,
+		caption: next.caption,
+		hashtags: next.hashtags,
+		cta: next.cta,
+		slides: next.slides,
+		angle: template.angle,
+		templateId: template.id,
+		origin: "plantilla",
+		modelId: null,
+		status: post.status === "publicado" ? post.status : "borrador",
+		scheduledAt: post.status === "publicado" ? post.scheduledAt : null,
+		error: null,
+		riskAccepted: false,
+		versions: [...post.versions, snapshot(post)].slice(-12)
+	};
+}
+function sampleFromTemplate(brand, templateId) {
+	const template = TEMPLATES.find((item) => item.id === templateId) ?? TEMPLATES[0];
+	const body = compose(brand, {
+		channel: "instagram",
+		format: "imagen",
+		block: template.block,
+		angle: template.angle,
+		serviceIndex: 0,
+		layout: 0
+	});
+	return {
+		...template,
+		hook: body.hook,
+		caption: body.caption
+	};
+}
+//#endregion
+export { emptyBrand as a, sampleBrand as c, snapshot as d, createMonth as i, sampleFromTemplate as l, TEMPLATES as n, fillFromTemplate as o, TONES as r, rerender as s, SECTORS as t, sectorMeta as u };

@@ -38,9 +38,25 @@ export type PostVersion = {
   slides: string[];
 };
 
+export type MediaOrigin = "subida" | "galeria" | "ia";
+
+export type PostMedia = {
+  kind: "image" | "video";
+  label: string;
+  origin: MediaOrigin;
+  /** SVG o foto pequeña. Se queda en el dispositivo. */
+  inline?: string;
+  /** Imagen de un modelo gratuito. No es un archivo nuestro. */
+  remote?: string;
+  /** Vídeo o foto grande, solo en este navegador. */
+  ref?: string;
+};
+
 export type Post = {
   id: string;
   channel: Channel;
+  /** Redes marcadas. Si falta, vale la de channel. */
+  channels?: Channel[];
   format: Format;
   block: BlockId;
   angle: number;
@@ -59,6 +75,7 @@ export type Post = {
   templateId?: string;
   origin?: DraftOrigin;
   modelId?: string | null;
+  media?: PostMedia | null;
 };
 
 export type Networks = {
