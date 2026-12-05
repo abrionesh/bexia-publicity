@@ -28,7 +28,7 @@ function PrivacyPage() {
         <p>Desde Cuenta puedes descargar tus datos y eliminarlos. También puedes corregir el resumen y cada texto. Si quieres cerrar la cuenta de acceso, escríbenos desde Ayuda.</p>
         <h2 className="font-display text-3xl text-blue">Mensajes de ayuda</h2>
         <p>
-          El texto de Ayuda se publica como incidencia en un repositorio público de GitHub. El correo que escribas no se envía: se queda en este dispositivo. La cita que anotes con Ana también se queda aquí: no se confirma sola ni se envía a un calendario externo.
+          El texto de Ayuda se publica como incidencia en un repositorio público de GitHub. El correo que escribas no se envía: se queda en este dispositivo. La cita que anotes con Ana también se queda aquí: no se confirma sola ni se envía a un calendario externo. Si le hablas, el audio lo trata el reconocimiento del navegador; BexIA no lo almacena.
         </p>
         <h2 className="font-display text-3xl text-blue">Condiciones de uso</h2>
         <p>
