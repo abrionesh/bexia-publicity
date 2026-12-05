@@ -50,7 +50,7 @@ function AyudaPage() {
       </dl>
       {appointments.length > 0 ? (
         <div className="mt-8">
-          <h2 className="font-display text-3xl text-blue">Citas pedidas a Ana</h2>
+          <h2 className="font-display text-3xl text-blue">Citas pedidas a Claudia</h2>
           <p className="mt-2 text-sm text-muted">Son solicitudes. La hora no está confirmada y no salen de este dispositivo.</p>
           <ul className="mt-3 space-y-2">
             {appointments.map((item) => (
@@ -65,7 +65,7 @@ function AyudaPage() {
           </ul>
         </div>
       ) : (
-        <p className="mt-6 text-sm text-muted">Para una duda rápida o una cita, abre Ana. Está abajo a la derecha.</p>
+        <p className="mt-6 text-sm text-muted">Para una duda rápida o una cita, abre Claudia. Está abajo a la derecha.</p>
       )}
       <form
         className="mt-8 space-y-3"

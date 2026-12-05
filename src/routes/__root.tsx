@@ -2,7 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { GenerationRunner } from "@/components/bexia/runner";
-import { Ana } from "@/components/bexia/ana";
+import { Claudia } from "@/components/bexia/claudia";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "BexIA";
@@ -42,7 +42,7 @@ export const Route = createRootRoute({
         <PreviewHostBridge />
         <AuthProvider>
           <GenerationRunner />
-          <Ana />
+          <Claudia />
           <Outlet />
         </AuthProvider>
         <Scripts />

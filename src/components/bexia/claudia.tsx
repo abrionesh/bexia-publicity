@@ -32,9 +32,9 @@ const REPLIES: { id: string; label: string; keys: string[]; text: string }[] = [
   },
 ];
 
-const GREETING = "Soy Ana. Puedes escribirme o hablarme. Resuelvo dudas y anoto una cita. No confirmo la hora sola y no publico nada.";
+const GREETING = "Soy Claudia. Puedes escribirme o hablarme. Resuelvo dudas y anoto una cita. No confirmo la hora sola y no publico nada.";
 
-type Turn = { from: "ana" | "tu"; text: string };
+type Turn = { from: "claudia" | "tu"; text: string };
 
 type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> };
 
@@ -71,10 +71,10 @@ function replyFor(raw: string) {
   return "Eso no lo tengo por escrito. Pregúntame el precio, cómo funciona, publicar o pide una cita. No invento el resto.";
 }
 
-export function Ana() {
+export function Claudia() {
   const addAppointment = useBexia((state) => state.addAppointment);
   const [open, setOpen] = useState(false);
-  const [lines, setLines] = useState<Turn[]>([{ from: "ana", text: GREETING }]);
+  const [lines, setLines] = useState<Turn[]>([{ from: "claudia", text: GREETING }]);
   const [booking, setBooking] = useState(false);
   const [name, setName] = useState("");
   const [when, setWhen] = useState(WHEN[0]!);
@@ -120,7 +120,7 @@ export function Ana() {
     const next = pointed
       ? "He apuntado el contacto. Revisa el nombre y cuándo, y pulsa Anotar la cita."
       : replyFor(text);
-    setLines((current) => [...current, { from: "tu", text } satisfies Turn, { from: "ana", text: next } satisfies Turn].slice(-8));
+    setLines((current) => [...current, { from: "tu", text } satisfies Turn, { from: "claudia", text: next } satisfies Turn].slice(-8));
     setNote("");
     setDraft("");
     if (wantsCita) setBooking(true);
@@ -189,7 +189,7 @@ export function Ana() {
     }
     addAppointment({ name, when, contact, topic });
     const done = "Cita anotada en este dispositivo. No está confirmada: es una solicitud. La verás en Ayuda.";
-    setLines((current) => [...current, { from: "ana", text: done } satisfies Turn].slice(-8));
+    setLines((current) => [...current, { from: "claudia", text: done } satisfies Turn].slice(-8));
     setName("");
     setContact("");
     setTopic("");
@@ -208,21 +208,21 @@ export function Ana() {
           speak(lines[lines.length - 1]?.text || GREETING);
         }}
       >
-        Ana
+        Claudia
       </button>
       {open ? (
         <div className="fixed inset-0 z-40 bg-blue-deep/40" onClick={close}>
           <section
             role="dialog"
-            aria-labelledby="ana-titulo"
+            aria-labelledby="claudia-titulo"
             className="absolute inset-x-4 bottom-24 flex max-h-[75vh] flex-col overflow-hidden rounded-2xl border border-line bg-card p-4 shadow-lg md:inset-x-auto md:bottom-20 md:right-6 md:w-96"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-coral">Voz y texto</p>
-                <h2 id="ana-titulo" className="font-display text-2xl text-blue">
-                  Ana
+                <h2 id="claudia-titulo" className="font-display text-2xl text-blue">
+                  Claudia
                 </h2>
               </div>
               <button type="button" className="min-h-11 px-2 text-sm text-blue" onClick={close}>
@@ -231,8 +231,8 @@ export function Ana() {
             </div>
             <div ref={log} className="mt-3 max-h-40 space-y-2 overflow-y-auto" aria-live="polite">
               {lines.map((line, index) => (
-                <p key={`${line.from}-${index}`} className={line.from === "ana" ? "text-sm" : "text-sm text-muted"}>
-                  <span className="font-medium">{line.from === "ana" ? "Ana" : "Tú"}: </span>
+                <p key={`${line.from}-${index}`} className={line.from === "claudia" ? "text-sm" : "text-sm text-muted"}>
+                  <span className="font-medium">{line.from === "claudia" ? "Claudia" : "Tú"}: </span>
                   {line.text}
                 </p>
               ))}
@@ -244,11 +244,11 @@ export function Ana() {
                 answer(draft);
               }}
             >
-              <label className="sr-only" htmlFor="ana-texto">
-                Escribe a Ana
+              <label className="sr-only" htmlFor="claudia-texto">
+                Escribe a Claudia
               </label>
               <input
-                id="ana-texto"
+                id="claudia-texto"
                 className={fieldClass}
                 value={draft}
                 placeholder={hearing ? "Te escucho…" : "Escribe o pulsa Hablar"}
@@ -328,7 +328,7 @@ export function Ana() {
               </p>
             ) : null}
             <p className="mt-3 text-xs text-muted">
-              Si hablas, el navegador puede enviar el audio a su reconocimiento. BexIA no lo guarda. La voz de Ana suena en este dispositivo.
+              Si hablas, el navegador puede enviar el audio a su reconocimiento. BexIA no lo guarda. La voz de Claudia suena en este dispositivo.
             </p>
           </section>
         </div>
